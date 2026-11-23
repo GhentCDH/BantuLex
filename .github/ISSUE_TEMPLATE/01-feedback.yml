@@ -1,6 +1,5 @@
 name: Feedback
 description: Give feedback to the developers
-title: ""
 labels: [feedback]
 body:
   - type: textarea
