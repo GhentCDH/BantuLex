@@ -58,8 +58,7 @@ export const REFLEX_SORTABLE = ['id', 'term', 'translation', 'meaning', 'reconst
 
 /**
  * Candidate reflexes from Crouton's reflex list (`GET /api/reflex`): its `q` search,
- * sorting and `field:value:operator` filters. An integer foreign key is matched with
- * gt/lt around the id, as Crouton passes `equals` values as strings (see relations/links.ts).
+ * sorting and `field:value:operator` filters.
  */
 export async function listReflexes(query: ReflexQuery): Promise<ReflexPage> {
   const params = new URLSearchParams({
@@ -67,10 +66,7 @@ export async function listReflexes(query: ReflexQuery): Promise<ReflexPage> {
   });
   if (query.q) params.set('q', query.q);
   if (query.unlinked) params.append('filter', 'blr_entry_id:0:isnull');
-  if (query.variety_id) {
-    params.append('filter', `variety_id:${query.variety_id - 1}:gt`);
-    params.append('filter', `variety_id:${query.variety_id + 1}:lt`);
-  }
+  if (query.variety_id) params.append('filter', `variety_id:${query.variety_id}:equals`);
   const { data } = await axios.get('/api/reflex', { params });
   return { rows: data.data ?? [], count: data.request?.count ?? 0, totalPages: data.request?.totalPages ?? 1 };
 }
