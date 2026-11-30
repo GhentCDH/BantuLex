@@ -21,3 +21,11 @@ patch(
   'if (out[key] === "" && this.nullableKeys.includes(key)) {',
   'if (out[key] === "" && this.nullableKeys.includes(key) && !this.schema.shape[key]?.safeParse("").success) {',
 );
+// Computed columns listed in layout.table.items are placed by an order built from the regular columns only, so they
+// all ended up after the regular ones (e.g. fieldwork's project and collection year after "data entered by").
+patch(
+  'computed column order',
+  'crouton-api',
+  'order: nodeFieldIdOrder(resolveLayoutContext(layout, columns.filter((c) => !c.computed), kind), kind)',
+  'order: nodeFieldIdOrder(resolveLayoutContext(layout, columns, kind), kind)',
+);
