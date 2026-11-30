@@ -250,6 +250,10 @@ def build_items(report: dict, row_reflex: dict[int, int]) -> list[dict[str, Any]
         if entity == "Project":
             records = [link(f"Project #{project_by_name[n]} ({n})", "project", project_by_name[n])
                        for n in (existing, new) if n in project_by_name]
+        elif entity == "Source":
+            authors = dict.fromkeys(v.split(" | ")[0] for v in (existing, new))
+            records = [link(f"Source #{x.id}", "source", x.id)
+                       for a in authors for x in source_by_author.get(a, [])]
         else:
             records = [link(f"Variety #{v.id} ({v.guthrie_index or '?'})", "variety", v.id)
                        for v in variety_by_name.get(name.lower(), [])]
