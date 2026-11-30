@@ -1,5 +1,5 @@
 import './style.css';
-import { createApp, defineAsyncComponent, defineComponent, h, markRaw } from 'vue';
+import { createApp, defineAsyncComponent, defineComponent, h, markRaw, ref } from 'vue';
 import { createRouter, createWebHistory, useRoute, type RouteRecordRaw } from 'vue-router';
 import axios from 'axios';
 import { CroutonPlugin, CroutonRouter } from '@ghentcdh/crouton-vue';
@@ -28,18 +28,29 @@ const LEXICAL_ORDER = ['reconstruction', 'reconstruction-form', 'reflex', 'bulk-
 const lexicalRank = (id: string) => { const i = LEXICAL_ORDER.indexOf(id); return i < 0 ? LEXICAL_ORDER.length : i; };
 const resourceRoute = CroutonRouter.flatMap((route): RouteRecordRaw[] => ('children' in route && route.children) || []).find(route => route.name === 'crouton/form')!;
 const NativeResourceView = defineAsyncComponent(resourceRoute.component as () => Promise<any>);
-resourceRoute.component = defineComponent({ setup() { const route = useRoute(); return () => PAGES[route.params.formId as string] ? h(PAGES[route.params.formId as string].component) : h('div', [h(NativeResourceView, { key: route.params.formId as string }), route.params.formId === mapConfig.resource ? h(CoordinateList) : null]); } }) as any;
+// Crouton re-fetches every resource definition once its translations have loaded. A view mounted before that reload
+// opens a ?id=&event= deep link on a definition that is then replaced, and the modal never appears; so the pages are
+// rendered after the first translations response (the reload runs in the same tick). The timeout is a fallback.
+const croutonReady = ref(false);
+const markCroutonReady = () => setTimeout(() => { croutonReady.value = true; });
+setTimeout(markCroutonReady, 5000);
+const isTranslations = (url?: string) => /\/_app\/translations(\?|$)/.test(url ?? '');
+resourceRoute.component = defineComponent({ setup() { const route = useRoute(); return () => !croutonReady.value ? null : PAGES[route.params.formId as string] ? h(PAGES[route.params.formId as string].component) : h('div', [h(NativeResourceView, { key: route.params.formId as string }), route.params.formId === mapConfig.resource ? h(CoordinateList) : null]); } }) as any;
 const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes: [{ path: '/', children: [...CroutonRouter] }] });
 // getInstance() first: closeAll() fails before the first modal has created the service.
 router.beforeEach((to, from) => { if (to.params.formId !== from.params.formId) { ModalService.getInstance(); ModalService.closeAll(); } });
 const api = axios.create({ baseURL: '/api' });
 api.interceptors.response.use((response) => {
+  if (isTranslations(response.config.url)) markCroutonReady();
   if (/\/_app\/layout(\?|$)/.test(response.config.url ?? '')) {
     const lexical = response.data?.sidebar?.find((item: any) => item.id === 'lexical');
     for (const [id, page] of Object.entries(PAGES)) if (lexical?.children && !lexical.children.some((c: any) => c.id === id)) lexical.children.push({ id, label: page.label });
     lexical?.children?.sort((x: any, y: any) => lexicalRank(x.id) - lexicalRank(y.id));
   }
   return response;
+}, (error) => {
+  if (isTranslations(error?.config?.url)) markCroutonReady();
+  return Promise.reject(error);
 });
 // Read-only renderers for the detail view, selected by a computed column's fieldInput.options.format.
 const readonlyFormats: Record<string, any> = { 'coordinate-map': CoordinateDetail, 'relation-link': RelationLink, 'related-table': RelatedTable, 'reconstruction-links': ReconstructionLinks };
