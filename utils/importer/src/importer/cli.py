@@ -489,6 +489,7 @@ def main() -> None:
                                         loc=ctx.loc("Year of collection"),
                                         note="Geen jaartal; controleer het jaar van verzameling.",
                                         original_value=f_year_raw,
+                                        cleaned_value=f_year_val,
                                     )
                                 )
 

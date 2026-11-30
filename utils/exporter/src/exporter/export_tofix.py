@@ -76,6 +76,10 @@ CATEGORIES: dict[str, tuple[str, str]] = {
         "Uncertain value",
         "Question marks were stripped from the value. Check it, and correct the value if needed.",
     ),
+    "invalid_year": (
+        "Collection year is not a year",
+        "The year of collection is not a year or a range of years. It was imported as is; correct the year in the Excel.",
+    ),
     "source_incomplete": (
         "Source without title",
         "The source has an author/year but no title (or the other way round). Complete the source.",
@@ -228,6 +232,18 @@ def build_items(report: dict, row_reflex: dict[int, int]) -> list[dict[str, Any]
             f"{column}: read as “{cleaned or '(empty)'}” in {len(es)} row(s).",
             e["location"]["cell"] + (f" +{len(es) - 1}" if len(es) > 1 else ""),
             [*records, reflex_link(e["location"]["row"], "Example reflex")], rows=len(es))
+
+    groups = defaultdict(list)
+    for e in report.get("invalid_year", []):
+        groups[str(e["original_value"])].append(e)
+    for value, es in groups.items():
+        e = es[0]
+        add("invalid_year", value, f"“{value}”",
+            f"Year of collection: “{value}” is not a year ({len(es)} row(s)).",
+            e["location"]["cell"] + (f" +{len(es) - 1}" if len(es) > 1 else ""),
+            [*(link(f"Year {y.value} ({y.status})", "collectionyear", y.id)
+               for y in year_by_value.get(e.get("cleaned_value"), [])),
+             reflex_link(e["location"]["row"], "Example reflex")], rows=len(es))
 
     groups = defaultdict(list)
     for e in report.get("source_incomplete", []):

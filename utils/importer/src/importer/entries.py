@@ -216,6 +216,7 @@ class InvalidYearEntry(ReportEntry):
     """A collection year that is not a year (e.g. a word dragged down into the column); imported as is."""
 
     original_value: Any = None
+    cleaned_value: str | None = None
 
     category: ClassVar[str] = "invalid_year"
     level: ClassVar[str] = LEVEL_WARNING
