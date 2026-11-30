@@ -150,6 +150,31 @@ test('bulk edit rejects a missing BLR index and flashes saved and failed rows',a
  await expect(cell).toHaveValue(String(rec.blr_index));
 });
 
+test('bulk edit keeps a typed or pasted BLR index and never unlinks the reflex while typing (#71)',async({page})=>{
+ const patches:any[]=[]; page.on('request',r=>{if(r.method()==='PATCH')patches.push(r.postDataJSON());});
+ await page.goto('crouton/bulk-edit');
+ const [recA,recB]=sql(db,'select id, blr_index from reconstruction where blr_index between 100 and 99999 order by blr_index limit 2');
+ const ids=sql(db,'select id from reflex order by id limit 4').map((r:any)=>r.id);
+ // Typing key by key: the cell keeps every digit, no relation menu opens, and saving links the reconstruction.
+ const cell=page.getByLabel('BLR index row 2',{exact:true});
+ await cell.fill('');
+ await cell.pressSequentially(String(recA.blr_index));
+ await expect(cell).toHaveValue(String(recA.blr_index));
+ await expect(page.getByText('No matches')).toHaveCount(0);
+ await page.getByLabel('Term row 1',{exact:true}).click();
+ await expect.poll(()=>row(ids[1]).blr_entry_id).toBe(recA.id);
+ // Pasting a block of indexes (the grid's own paste path) keeps the values as well.
+ await page.getByLabel('BLR index row 3',{exact:true}).click();
+ await page.evaluate(v=>{const el=document.activeElement!;const dt=new DataTransfer();dt.setData('text/plain',v);
+   el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));},`${recB.blr_index}\n${recA.blr_index}`);
+ await expect(page.getByLabel('BLR index row 3',{exact:true})).toHaveValue(String(recB.blr_index));
+ await expect(page.getByLabel('BLR index row 4',{exact:true})).toHaveValue(String(recA.blr_index));
+ await page.getByRole('button',{name:'Save all'}).click();
+ await expect.poll(()=>[row(ids[2]).blr_entry_id,row(ids[3]).blr_entry_id]).toEqual([recB.id,recA.id]);
+ // Nothing was unlinked on the way.
+ expect(patches.filter(p=>'blr_entry_id' in p && p.blr_entry_id===null)).toEqual([]);
+});
+
 test('bulk edit resizes a column by dragging its header edge',async({page})=>{
  await page.goto('crouton/bulk-edit');
  const th=page.locator('.bulk-th[data-key="term"]');
