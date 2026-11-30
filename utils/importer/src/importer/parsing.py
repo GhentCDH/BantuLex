@@ -83,8 +83,11 @@ def parse_uncertainty(val: Any) -> tuple[str | None, bool]:
 
 
 def normalize_key(key: tuple) -> tuple:
-    """Case- and whitespace-insensitive version of a cache key for near-duplicate detection."""
-    return tuple(v.casefold().strip() if isinstance(v, str) else v for v in key)
+    """Case- and whitespace-insensitive version of a cache key for near-duplicate detection.
+
+    Inner runs of whitespace count as one space, so "KongoKing  Gent" matches "KongoKing Gent".
+    """
+    return tuple(" ".join(v.split()).casefold() if isinstance(v, str) else v for v in key)
 
 
 def chunked(iterable, n: int):

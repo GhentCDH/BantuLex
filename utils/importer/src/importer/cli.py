@@ -157,6 +157,7 @@ def main() -> None:
     data_collectors_norm: dict[tuple, tuple] = {}
     consultants_norm: dict[tuple, tuple] = {}
     sources_norm: dict[tuple, tuple] = {}
+    projects_norm: dict[tuple, tuple] = {}
 
     # (location_id, description) -> (lat, lon, excel_row)
     coord_seen: dict[tuple[int, str], tuple[float, float, int]] = {}
@@ -208,7 +209,8 @@ def main() -> None:
         _preload(Location, lambda loc: (loc.place_id, loc.region_id, loc.country_id),
                  locations_cache)
         _preload(Source, lambda s: (s.author_year, s.title), sources_cache, sources_norm)
-        _preload(Project, lambda p: (p.name,), projects_cache, guard=lambda p: p.name)
+        _preload(Project, lambda p: (p.name,), projects_cache, projects_norm,
+                 guard=lambda p: p.name)
         _preload(CollectionYear, lambda cy: (cy.value, cy.status), years_cache)
         _preload(DataCollector, lambda dc: (dc.name,), data_collectors_cache,
                  data_collectors_norm, guard=lambda dc: dc.name)
@@ -459,6 +461,14 @@ def main() -> None:
 
                         # 4a. Project
                         project_val = ctx.val("Project")
+                        if project_val:
+                            check_case_variant(
+                                projects_norm,
+                                (project_val,),
+                                "Project",
+                                ctx,
+                                column="Project",
+                            )
                         project = (
                             get_or_create(
                                 projects_cache,
