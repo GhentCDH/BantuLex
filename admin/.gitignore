@@ -10,3 +10,9 @@ playwright-report/
 .env
 # Downloaded at build time / by the dev entrypoint (scripts/fetch-basemap.sh).
 apps/frontend/public/maps/*.pmtiles
+# Agent files written by `crouton migrate` (regenerated, not maintained here).
+/AGENTS.md
+/CLAUDE.md
+/.cursor/
+/.crouton/
+/.claude/

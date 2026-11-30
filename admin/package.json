@@ -16,9 +16,9 @@
     "postinstall": "node scripts/patch-crouton.mjs"
   },
   "dependencies": {
-    "@ghentcdh/crouton-api": "0.0.1-alpha.88",
-    "@ghentcdh/crouton-core": "0.0.1-alpha.88",
-    "@ghentcdh/crouton-vue": "0.0.1-alpha.88",
+    "@ghentcdh/crouton-api": "0.2.0-rc.8",
+    "@ghentcdh/crouton-core": "0.2.0-rc.8",
+    "@ghentcdh/crouton-vue": "0.2.0-rc.8",
     "@jsonforms/core": "3.8.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
@@ -47,9 +47,9 @@
   },
   "devDependencies": {
     "@clack/prompts": "^0.11.0",
-    "@ghentcdh/create-crouton": "0.0.1-alpha.88",
-    "@ghentcdh/crouton-cli": "0.0.1-alpha.88",
-    "@ghentcdh/crouton-prisma": "0.0.1-alpha.88",
+    "@ghentcdh/create-crouton": "0.2.0-rc.8",
+    "@ghentcdh/crouton-cli": "0.2.0-rc.8",
+    "@ghentcdh/crouton-prisma": "0.2.0-rc.8",
     "@playwright/test": "^1.58.0",
     "@prisma/internals": "7.10.0",
     "@tailwindcss/vite": "4.3.3",
