@@ -88,7 +88,7 @@ let varietyForm: any = null;
 /** Server-side relation search; results are existing varieties only. */
 async function searchVarieties(column: string, query: string) {
   if (column !== 'variety_label' || !varietyForm) return [];
-  const { data } = await croutonApiCall(varietyForm, 'findAll', {}, { params: { q: query, pageSize: '20' } });
+  const { data } = await croutonApiCall(varietyForm, 'findAll', {}, { params: { q: query, pageSize: '20' } }) as { data: any };
   return data.data
     .map((r: any) => ({ id: r.id, label: normLabel(r.display_label ?? '') }))
     .filter((o: VarietyOption) => o.label)
@@ -103,7 +103,7 @@ async function loadVarieties() {
   const options: VarietyOption[] = [];
   let pageNo = 1, pages = 1;
   do {
-    const { data } = await croutonApiCall(varietyForm, 'findAll', {}, { params: { page: String(pageNo), pageSize: '500' } });
+    const { data } = await croutonApiCall(varietyForm, 'findAll', {}, { params: { page: String(pageNo), pageSize: '500' } }) as { data: any };
     options.push(...data.data.map((r: any) => ({ id: r.id, label: normLabel(r.display_label ?? ''), option: '' })));
     pages = data.request?.totalPages ?? 1;
     pageNo++;
@@ -147,12 +147,11 @@ async function load() {
     page: String(page.value), pageSize: String(pageSize.value), sort: sort.value, sortDir: sortDir.value,
   };
   if (q.value.trim()) params.q = q.value.trim();
-  // Exact match on an integer foreign key: Crouton's `equals` is not cast to a number, gt/lt are.
   const filter = ([['variety_id', variety.value], ['bulkimport_id', batch.value]] as const)
-    .filter(([, picked]) => picked).flatMap(([fk, picked]) => [`${fk}:${picked!.id - 1}:gt`, `${fk}:${picked!.id + 1}:lt`]);
+    .filter(([, picked]) => picked).map(([fk, picked]) => `${fk}:${picked!.id}:equals`);
   if (filter.length) params.filter = filter;
   try {
-    const { data } = await croutonApiCall(formDef, 'findAll', {}, { params });
+    const { data } = await croutonApiCall(formDef, 'findAll', {}, { params }) as { data: any };
     originals.value = data.data.map((r: any) => ({
       ...Object.fromEntries(EDITABLE.map(k => [k, r[k] ?? null])),
       variety_id: r.variety_id != null ? String(r.variety_id) : '',
@@ -242,7 +241,7 @@ async function saveRow(i: number) {
   const rowsAtStart = rows.value;
   setRowError(i, null, 'saving');
   try {
-    const { data } = await croutonApiCall(formDef, 'patch', { id: rowsAtStart[i].id }, body);
+    const { data } = await croutonApiCall(formDef, 'patch', { id: rowsAtStart[i].id }, body) as { data: any };
     if (rows.value !== rowsAtStart) return; // another page was loaded meanwhile
     keys.forEach(k => {
       if (k === 'variety_label') {
