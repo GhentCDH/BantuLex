@@ -2,7 +2,7 @@
 /**
  * Reflex results as a table (paginated, sortable, a filter per column), as a
  * map of pins or as a map of words (all matching reflexes, coloured by BLR
- * index or Guthrie zone). BLR results only have the table.
+ * index, Guthrie zone or branch). BLR results only have the table.
  */
 import { h } from "preact";
 import { useMemo } from "preact/hooks";
@@ -67,7 +67,7 @@ export function Results({ state, update, baseFilters = {}, hiddenColumns = [], o
             onClear && h("button", { type: "button", class: "link-button", onClick: onClear }, t("clearAll")),
             h("span", { class: "spacer" }),
             shown === "words" && select("wordsOf", t("wordsOf"), [["term", t("wordTerm")], ["blr", t("wordBlr")]]),
-            shown !== "table" && select("colorBy", t("colorBy"), [["blr", t("colorBlr")], ["zone", t("colorZone")]]),
+            shown !== "table" && select("colorBy", t("colorBy"), [["blr", t("colorBlr")], ["zone", t("colorZone")], ["branch", t("colorBranch")]]),
             shown !== "table" && h("label", { class: "inline-field" },
                 h("input", {
                     type: "checkbox",
@@ -183,16 +183,18 @@ function Pager({ page, totalPages, onPage }) {
 /** Pins, or with `wordsOf` the words of the reflexes ("term" or "blr"). */
 function MapResults({ filters, colorBy, wordsOf, showZones }) {
     const t = useT();
-    const { store } = useApp();
+    const { store, config } = useApp();
     const key = JSON.stringify(filters);
     const { data, error, loading } = useQuery(() => loadAllRows(store, filters, key), key);
     const theme = useMapTheme();
-    const column = colorBy === "zone" ? "zone" : "blr_label";
+    const column = { zone: "zone", branch: "branch" }[colorBy] ?? "blr_label";
+    // Categories with a fixed colour (branches) keep it in every search.
+    const fixed = config.categoryColors?.[column];
     const { points, legend } = useMemo(() => {
-        const result = toPoints(data ?? [], column, { neutral: ["—", BLR_PENDING], theme });
+        const result = toPoints(data ?? [], column, { neutral: ["—", BLR_PENDING], theme, fixed });
         const label = (item) => (column === "blr_label" && item.value === BLR_PENDING ? { ...item, value: t("blrPending") } : item);
         return { points: result.points, legend: result.legend?.map(label) ?? null };
-    }, [data, column, theme, t.lang]);
+    }, [data, column, theme, fixed, t.lang]);
     // Coloured by zone, each zone gets the colour of its pins.
     const zones = useMemo(() => {
         if (!showZones) return null;

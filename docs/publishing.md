@@ -88,8 +88,10 @@ publishes the server's database without a site deploy (see
 ### Views
 
 - `#/` (search): meaning search, sound structure and a filter on every result
-  column, with the reflexes as a table or a map (coloured by BLR index or
-  Guthrie zone). All search state is in the URL, so every result can be shared.
+  column, with the reflexes as a table or a map (coloured by BLR index,
+  Guthrie zone or branch; each branch has a fixed colour, set in
+  `categoryColors` in `site/config.json`; use colours of the `mapTheme`
+  palette, as the clustered map groups pins by palette colour). All search state is in the URL, so every result can be shared.
 - `#/blr/<index>`: one BLR index with its reconstruction, sound structure and
   reflexes. The BLR links in the results go here.
 - `#/reflex/<id>`: one reflex with its variety, location, fieldwork, sources and

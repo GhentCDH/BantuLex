@@ -16,6 +16,16 @@
       "roads": "#ddd5c3"
     }
   },
+  "categoryColors": {
+    "branch": {
+      "West-Coastal Bantu": "#00418a",
+      "Central-Western Bantu": "#3d5940",
+      "Central-Western Bantu?": "#98b5f1",
+      "North-Western Bantu": "#f2a90c",
+      "Eastern Bantu": "#f14e29",
+      "South-Western Bantu": "#8f0b0c"
+    }
+  },
   "perspectives": [
     {
       "id": "reconstructions",
@@ -33,12 +43,13 @@
       "id": "reflexes",
       "table": "reflex_search",
       "materialize": true,
-      "query": "SELECT r.id, r.term, r.translation, r.meaning, r.semantic_field, r.part_of_speech, r.ipa, CASE WHEN rc.blr_index IS NOT NULL THEN CAST(rc.blr_index AS TEXT) WHEN rc.id IS NOT NULL THEN 'pending' END AS blr_index, rc.word AS blr_word, rc.english AS blr_english, CASE WHEN rc.blr_index IS NOT NULL THEN rc.blr_index || COALESCE(' *' || NULLIF(COALESCE(NULLIF(rc.word_tone, ''), rc.word), ''), '') || COALESCE(' · ' || NULLIF(rc.english, ''), '') WHEN rc.id IS NOT NULL THEN 'pending' END AS blr_label, COALESCE(v.name_english, v.name_bantu, v.name_french) AS variety, v.guthrie_index AS guthrie, CASE WHEN v.guthrie_index GLOB '[A-Z]*' THEN substr(v.guthrie_index, 1, 1) END AS zone, c.latitude, c.longitude FROM reflex r LEFT JOIN variety v ON v.id = r.variety_id LEFT JOIN (SELECT location_id, min(id) AS id FROM coordinate WHERE description = 'default' GROUP BY location_id) d ON d.location_id = r.location_id LEFT JOIN coordinate c ON c.id = d.id LEFT JOIN reconstruction rc ON rc.id = r.blr_entry_id",
+      "query": "SELECT r.id, r.term, r.translation, r.meaning, r.semantic_field, r.part_of_speech, r.ipa, CASE WHEN rc.blr_index IS NOT NULL THEN CAST(rc.blr_index AS TEXT) WHEN rc.id IS NOT NULL THEN 'pending' END AS blr_index, rc.word AS blr_word, rc.english AS blr_english, CASE WHEN rc.blr_index IS NOT NULL THEN rc.blr_index || COALESCE(' *' || NULLIF(COALESCE(NULLIF(rc.word_tone, ''), rc.word), ''), '') || COALESCE(' · ' || NULLIF(rc.english, ''), '') WHEN rc.id IS NOT NULL THEN 'pending' END AS blr_label, COALESCE(v.name_english, v.name_bantu, v.name_french) AS variety, v.guthrie_index AS guthrie, NULLIF(v.branch, '') AS branch, CASE WHEN v.guthrie_index GLOB '[A-Z]*' THEN substr(v.guthrie_index, 1, 1) END AS zone, c.latitude, c.longitude FROM reflex r LEFT JOIN variety v ON v.id = r.variety_id LEFT JOIN (SELECT location_id, min(id) AS id FROM coordinate WHERE description = 'default' GROUP BY location_id) d ON d.location_id = r.location_id LEFT JOIN coordinate c ON c.id = d.id LEFT JOIN reconstruction rc ON rc.id = r.blr_entry_id",
       "default_sort": "term",
       "facets": [
         { "field": "blr_index" },
         { "field": "blr_label" },
         { "field": "zone" },
+        { "field": "branch" },
         { "field": "guthrie" },
         { "field": "variety" },
         { "field": "semantic_field" },

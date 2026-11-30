@@ -6,7 +6,7 @@
  *   s.<segment>  repeated, e.g. s.c1=m&s.c1=b                         sound structure
  *   v.<column>   repeated, "" is the empty value                      column value filter
  *   t.<column>                                                       column text filter
- *   sort (column, "-column" descending), page (1-based), view (table|map|words), color (blr|zone)
+ *   sort (column, "-column" descending), page (1-based), view (table|map|words), color (blr|zone|branch)
  *   words (term|blr)                                                  text of the word map
  *   zones (1)                                                         Guthrie zones on the maps
  *   show (reflex|blr)                                                 what the results are
@@ -94,7 +94,7 @@ export function readState(params, show = pick(params.get("show"), ["reflex", "bl
         sort: columns.has(sortColumn) ? { column: sortColumn, direction: sort.startsWith("-") ? "DESC" : "ASC" } : null,
         page: Math.max(0, (parseInt(params.get("page") ?? "1", 10) || 1) - 1),
         view: pick(params.get("view"), ["table", "map", "words"]),
-        colorBy: pick(params.get("color"), ["blr", "zone"]),
+        colorBy: pick(params.get("color"), ["blr", "zone", "branch"]),
         wordsOf: pick(params.get("words"), ["term", "blr"]),
         zones: params.get("zones") === "1",
     };

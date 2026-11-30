@@ -149,15 +149,17 @@ export const validCoordinates = (row) =>
 
 /**
  * Points for rows with valid coordinates, coloured by `column` with the
- * `theme` palette when given. Rows with impossible coordinates (data entry
- * errors) are left out.
+ * `theme` palette when given. `fixed` maps values to their own colour, which
+ * then does not depend on the counts. Rows with impossible coordinates (data
+ * entry errors) are left out.
  */
-export function toPoints(rows, column = null, { neutral = [], theme = DEFAULT_THEME } = {}) {
+export function toPoints(rows, column = null, { neutral = [], theme = DEFAULT_THEME, fixed = null } = {}) {
     const points = rows
         .filter(validCoordinates)
         .map((row) => ({ lat: row.latitude, lon: row.longitude, row, color: undefined }));
     if (!column) return { points, legend: null };
     const { legend, colorOf } = categorize(points, column, { neutral, palette: theme.palette, other: theme.other });
-    points.forEach((point) => (point.color = colorOf(categoryOf(point, column))));
-    return { points, legend };
+    const color = (value) => (fixed && Object.hasOwn(fixed, value) ? fixed[value] : colorOf(value));
+    points.forEach((point) => (point.color = color(categoryOf(point, column))));
+    return { points, legend: legend.map((item) => (item.value == null ? item : { ...item, color: color(item.value) })) };
 }
