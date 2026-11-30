@@ -85,8 +85,8 @@ CATEGORIES: dict[str, tuple[str, str]] = {
         "The source has an author/year but no title (or the other way round). Complete the source.",
     ),
     "case_variant": (
-        "Variety capitalisation",
-        "The same variety exists twice, differing only in capitals. Merge them into one.",
+        "Capitalisation or spacing variant",
+        "The same variety, project or other name exists twice, differing only in capitals or spaces. Merge them into one.",
     ),
     "blr_ipv_resolved": (
         "BLR 'ipv' resolved",
@@ -136,6 +136,7 @@ def build_items(report: dict, row_reflex: dict[int, int]) -> list[dict[str, Any]
         variety_by_name = defaultdict(list)
         for r in c.execute(text("SELECT id, name_english, guthrie_index FROM variety")):
             variety_by_name[(r.name_english or "").lower()].append(r)
+        project_by_name = {r.name: r.id for r in c.execute(text("SELECT id, name FROM project"))}
 
     items: list[dict[str, Any]] = []
 
@@ -262,12 +263,20 @@ def build_items(report: dict, row_reflex: dict[int, int]) -> list[dict[str, Any]
         groups[(e["entity"], e["new_value"], e["existing_value"])].append(e)
     for (entity, new, existing), es in groups.items():
         name = new.split(" | ")[0]
-        found = variety_by_name.get(name.lower(), [])
-        add("case_variant", f"{entity}:{new}:{existing}", name,
+        if entity == "Project":
+            records = [link(f"Project #{project_by_name[n]} ({n})", "project", project_by_name[n])
+                       for n in (existing, new) if n in project_by_name]
+        elif entity == "Source":
+            authors = dict.fromkeys(v.split(" | ")[0] for v in (existing, new))
+            records = [link(f"Source #{x.id}", "source", x.id)
+                       for a in authors for x in source_by_author.get(a, [])]
+        else:
+            records = [link(f"Variety #{v.id} ({v.guthrie_index or '?'})", "variety", v.id)
+                       for v in variety_by_name.get(name.lower(), [])]
+        add("case_variant", f"{entity}:{new}:{existing}", f"{entity}: {name}" if entity != "Variety" else name,
             f"“{new}” vs. “{existing}” ({len(es)} row(s)).",
             es[0]["location"]["cell"] + (f" +{len(es) - 1}" if len(es) > 1 else ""),
-            [link(f"Variety #{v.id} ({v.guthrie_index or '?'})", "variety", v.id) for v in found],
-            rows=len(es))
+            records, rows=len(es))
 
     for e in report.get("blr_ipv_resolved", []):
         loc = e["location"]

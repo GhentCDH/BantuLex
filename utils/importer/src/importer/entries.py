@@ -122,13 +122,13 @@ def check_case_variant(
     column: str | None = None,
     term: str | None = None,
 ) -> None:
-    """Log a case_variant warning when the same key exists with different capitalisation."""
+    """Log a case_variant warning when the same key exists with different capitalisation or spacing."""
     norm = normalize_key(key)
     if norm in norm_map and norm_map[norm] != key:
         ctx.report.add(
             CaseVariantEntry(
                 loc=ctx.loc(column),
-                note="Zelfde waarden, ander hoofdlettergebruik — mogelijke duplicaat.",
+                note="Zelfde waarden, ander hoofdlettergebruik of andere spaties — mogelijke duplicaat.",
                 entity=entity,
                 new_value=" | ".join(str(v) for v in key if v is not None),
                 existing_value=" | ".join(
