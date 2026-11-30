@@ -20,7 +20,7 @@ test('every table has a resource that preserves all fields and persists CRUD to 
    assert.equal(list.body.data.length,2);
    const data={};
    // Columns the resource does not let users set (e.g. reflex.bulkimport_id) are left to the API that owns them.
-   for(const c of t.columns.filter(c=>!['id','created_at','updated_at'].includes(c.name)&&config.columns[c.name]?.createable!==false)) {
+   for(const c of t.columns.filter(c=>!['id','created_at','updated_at'].includes(c.name)&&config.columns[c.name]?.creatable!==false)) {
     if(t.foreignKeys[c.name]) data[c.name]=sql(db,`select id from "${t.foreignKeys[c.name]}" order by id desc limit 1`)[0].id;
     else data[c.name]=c.type==='INTEGER'?1900000000:c.type==='BOOLEAN'?true:['REAL','FLOAT'].includes(c.type)?1.234:`TEST ${c.name} bá ɪ e\u0301`;
    }
