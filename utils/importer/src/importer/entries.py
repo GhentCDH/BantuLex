@@ -212,6 +212,16 @@ class InvalidFormatEntry(ReportEntry):
 
 
 @dataclass(frozen=True, slots=True)
+class InvalidYearEntry(ReportEntry):
+    """A collection year that is not a year (e.g. a word dragged down into the column); imported as is."""
+
+    original_value: Any = None
+
+    category: ClassVar[str] = "invalid_year"
+    level: ClassVar[str] = LEVEL_WARNING
+
+
+@dataclass(frozen=True, slots=True)
 class NanCoercionEntry(ReportEntry):
     """A literal 'nan' cell value was silently interpreted as empty."""
 
@@ -373,6 +383,7 @@ CATEGORY_CLASSES: dict[str, type[ReportEntry]] = {
             FallbackUsedEntry,
             CoordinateConflictEntry,
             InvalidFormatEntry,
+            InvalidYearEntry,
             NanCoercionEntry,
             DuplicateBeginningIdEntry,
             CaseVariantEntry,

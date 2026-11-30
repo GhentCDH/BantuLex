@@ -82,6 +82,24 @@ def parse_uncertainty(val: Any) -> tuple[str | None, bool]:
     return cleaned, True
 
 
+# Texts meaning "year not known" (sine dato, no date, unknown), compared casefolded.
+UNKNOWN_YEARS = frozenset({"unknown", "s.d.", "sd", "s.d", "n.d.", "nd", "n.d", "onbekend"})
+# A year or a range of two years: "1975", "1975/1976", "1975 - 1976".
+_YEAR = re.compile(r"\d{4}(\s*[/-]\s*\d{4})?")
+
+
+def collection_year_status(cleaned: str | None, uncertain: bool) -> str:
+    """Status of a collection year from parse_uncertainty's result: unknown, uncertain or known."""
+    if cleaned is None or cleaned.casefold() in UNKNOWN_YEARS:
+        return "unknown"
+    return "uncertain" if uncertain else "known"
+
+
+def is_year(value: str) -> bool:
+    """True for a four-digit year or a range of two such years."""
+    return _YEAR.fullmatch(value.strip()) is not None
+
+
 def normalize_key(key: tuple) -> tuple:
     """Case- and whitespace-insensitive version of a cache key for near-duplicate detection."""
     return tuple(v.casefold().strip() if isinstance(v, str) else v for v in key)
