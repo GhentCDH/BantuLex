@@ -19,11 +19,15 @@ graph TB
         db_dev[("./data/bantulex.db<br/><small>SQLite</small>")]
         style db_dev fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e
 
+        pub_dev[("./published/bantulex.db<br/><small>redacted copy<br/>just publish-db</small>")]
+        style pub_dev fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e
+
         exports_dev[("./data exports<br/><small>EvoLex xlsx, to-fix worklist</small>")]
         style exports_dev fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e
 
         caddy_dev -- "/admin/*, /api/*" --> admin_dev
-        caddy_dev -. "/database/bantulex.db" .-> db_dev
+        caddy_dev -. "/database/bantulex.db" .-> pub_dev
+        db_dev -. "publish-db" .-> pub_dev
         utils_dev -. "import" .-> db_dev
         db_dev -. "export" .-> utils_dev
         utils_dev -.-> exports_dev
@@ -44,9 +48,13 @@ graph TB
         db_server[("/data/bantulex_tst/data/bantulex.db")]
         style db_server fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e
 
+        pub_server[("/data/bantulex_tst/published/bantulex.db<br/><small>redacted copy<br/>just publish-db-server</small>")]
+        style pub_server fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e
+
         gateway -- "/admin/*, /api/*" --> data_mgmt
         gateway -- "/*" --> data_pub
-        gateway -. "/database/bantulex.db" .-> db_server
+        gateway -. "/database/bantulex.db" .-> pub_server
+        db_server -. "publish-db-server" .-> pub_server
         data_mgmt -.-> db_server
     end
     style server fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
@@ -66,7 +74,7 @@ graph TB
 Notes:
 
 - In dev, the `caddy` service copies the server's system Caddy block (`Caddyfile`), so the site, the database route and the admin proxy behave as on the server. The admin is also reachable directly on `127.0.0.1:4444`, and the exporters write their files to `data/`.
-- The public site and the admin use the same database file. The browser downloads `bantulex.db` and builds its search tables itself, so admin edits are on the site at the next page load. The database is never copied to the server by a deploy (see `docs/publishing.md`).
+- The public site does not read the admin's database. The browser downloads the whole `bantulex.db`, so the site gets a published copy: `just publish-db` (on the server `just publish-db-server`, also run by `just deploy`) copies the database, applies the redaction rules in `utils/publish/redact.sql`, checks them and runs VACUUM. Admin edits are on the site after the next publish (see `docs/publishing.md`).
 - The admin has no login: on the server it must sit behind an authenticating reverse proxy. Its UI base path is `/admin/` and its API `/api` (see `admin/README.md`); serving it under another sub-path requires changing that configuration.
 - The importer writes the SQLite file `bantulex.db` (`DB_PATH` in `utils/utils.env`), which the exporters read and the admin edits. When the importer's schema changes, the admin's Prisma schema and resources must follow (see `admin/README.md`).
 

@@ -1,6 +1,6 @@
 # Dev copy of the tst.bantulex.ugent.be block in the system Caddy on the server (see docs/publishing.md).
 # Same routes, headers and compression; only the paths and the admin address differ:
-#   /srv/site   = /data/bantulex_tst/public    /srv/data = /data/bantulex_tst/data
+#   /srv/site   = /data/bantulex_tst/public    /srv/published = /data/bantulex_tst/published
 #   admin:4444  = 127.0.0.1:8190
 # The server's security_headers, cache_static and ugent_only snippets are not copied.
 # In dev, Pihka's core/ and extensions/ come from the submodule; on the server they are in public/.
@@ -40,9 +40,9 @@
 		# Dev only: the submodule instead of public/core and public/extensions.
 		@pihka path /core/* /extensions/point_map/*
 		root @pihka /srv/pihka
-		# The site reads the admin's database directly; nothing else in the data folder is served.
+		# The site reads the published copy (just publish-db), never the admin's database.
 		@database path /database/bantulex.db
-		root @database /srv/data
+		root @database /srv/published
 		rewrite @database /bantulex.db
 		root * /srv/site
 		file_server {

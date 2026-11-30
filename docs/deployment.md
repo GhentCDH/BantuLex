@@ -7,18 +7,22 @@ serves both, as on the test server:
 | --- | --- | --- |
 | Site (Pihka) | `just deploy` from your machine | Static files in `/data/bantulex_tst/public/` |
 | Admin | Image `ghcr.io/ghentcdh/bantulex:<version>` (built by CI on `v*` tags) | Compose file in `/etc/docker/compose/bantulex_tst/`, on `127.0.0.1:8190` |
-| Database | Edited by the admin | `/data/bantulex_tst/data/bantulex.db`, read by the site |
+| Database | Edited by the admin | `/data/bantulex_tst/data/bantulex.db`, never served |
+| Published database | `just deploy` or `just publish-db-server` | `/data/bantulex_tst/published/bantulex.db`, read by the site |
 
 ## Site
 
 `just deploy` builds the site (`site/` plus Pihka's `core/` and
-`extensions/point_map/`) and copies it with rsync to the folder that the system
-Caddy serves. Only code changes need a deploy; data changes do not.
+`extensions/point_map/`), copies it with rsync to the folder that the system
+Caddy serves, and then publishes the database on the server (see
+[Database](#database)).
 
 | Variable | Default | |
 | --- | --- | --- |
 | `BANTULEX_DEPLOY_HOST` | none, required | SSH target, e.g. `username@gcdhdockqas1` |
 | `BANTULEX_DEPLOY_PUBLIC` | `/data/bantulex_tst/public` | Folder on the server |
+| `BANTULEX_DEPLOY_DATA` | `/data/bantulex_tst/data` | The admin's data folder on the server (read-only) |
+| `BANTULEX_DEPLOY_PUBLISHED` | `/data/bantulex_tst/published` | Folder for the published database on the server |
 
 `just` loads a `.env` in the repository root (`set dotenv-load`; the file is
 gitignored), so you can set them there once:
@@ -46,22 +50,44 @@ sets folders to `2775` and files to `664` (`--chmod`), and it does not set
 folder times (`-O`), which only the owner of a folder may do. The system Caddy
 can still read everything.
 
+## Database
+
+The site never reads the admin's database. `just publish-db-server` (also run
+by `just deploy`) makes a redacted copy on the server, as `just publish-db`
+does locally (see [publishing](publishing.md#publish-step)): over SSH it runs a
+`python:3.13-alpine` container that reads `BANTULEX_DEPLOY_DATA/bantulex.db`
+read-only and writes `BANTULEX_DEPLOY_PUBLISHED/bantulex.db`. The script and
+the rules go along on stdin, so nothing of the repository has to be on the
+server. Admin edits are on the site after the next publish.
+
+The deployer must be able to run `docker` on the server. Set up the folder
+once:
+
+```sh
+sudo mkdir -p /data/bantulex_tst/published
+sudo chown root:bantulex /data/bantulex_tst/published
+sudo chmod 2775 /data/bantulex_tst/published
+```
+
+The container runs as root, so the published file belongs to root with mode
+`644`; the next publish replaces it by a rename.
+
 ## System Caddy
 
-The site loads the database from `/database/bantulex.db`. Add these lines to
-the `handle { }` block of `tst.bantulex.ugent.be`, before its `root` line, and
-reload Caddy:
+The site loads the database from `/database/bantulex.db`. The `handle { }`
+block of `tst.bantulex.ugent.be` needs these lines, before its `root` line:
 
 ```caddy
 @database path /database/bantulex.db
-root @database /data/bantulex_tst/data
+root @database /data/bantulex_tst/published
 rewrite @database /bantulex.db
 ```
 
-Only `bantulex.db` is served from the data folder. The system Caddy user must be
-able to read it. The existing `@revalidate` and `encode` rules already apply to
-`*.db`. Old sites keep working with these lines, so add them before the first
-`just deploy` of this version.
+Only the published `bantulex.db` is served, never the data folder. The system
+Caddy user must be able to read it. The existing `@revalidate` and `encode`
+rules already apply to `*.db`. If the block still has
+`root @database /data/bantulex_tst/data`, run `just publish-db-server` first
+and then change that line to the folder above and reload Caddy.
 
 The dev `Caddyfile` is a copy of this block with local paths (see
 [publishing](publishing.md#web-server)).

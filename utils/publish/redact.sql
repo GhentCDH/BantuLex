@@ -1,0 +1,22 @@
+-- Redaction rules for the published copy of the database (see docs/publishing.md).
+--
+-- `just publish-db` copies bantulex.db, runs these rules on the copy in one
+-- transaction (foreign keys off), checks them, runs VACUUM and only then puts
+-- the copy where the site reads it. The admin's database is never changed.
+--
+-- Each rule is one statement in one of these two forms:
+--
+--   UPDATE <table> SET <column> = NULL [, <column> = NULL ...] [WHERE <condition>];
+--   DELETE FROM <table> [WHERE <condition>];
+--
+-- Keep columns and set them to NULL rather than dropping them, so the site's
+-- queries keep working. After all rules have run, the publish checks each
+-- rule and fails when a redacted column still has a value, or a table that a
+-- rule deletes from still has rows (in both cases within the rule's WHERE
+-- condition). Conditions are checked after all rules have run, so a rule
+-- that depends on rows a later rule deletes is only checked on the rows left.
+--
+-- Examples (not active):
+--
+-- UPDATE fieldwork SET data_entered_by = NULL;
+-- DELETE FROM bulkimport;
