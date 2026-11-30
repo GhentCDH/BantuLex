@@ -51,10 +51,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "name": {
       "label": "Name",
@@ -66,10 +66,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -83,9 +83,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -96,9 +96,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
@@ -113,40 +113,36 @@
       "label": "Locations",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "location",
           "foreignKey": "country_id",
           "columns": []
-        },
-        "position": 1013
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     },
     "region_by_country_id": {
       "label": "Regions",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "region",
           "foreignKey": "country_id",
           "columns": []
-        },
-        "position": 1025
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
@@ -162,6 +158,22 @@
         {
           "id": "name",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "name",
+        "created_at",
+        "updated_at",
+        {
+          "id": "location_by_country_id",
+          "colspan": 12
+        },
+        {
+          "id": "region_by_country_id",
+          "colspan": 12
         }
       ]
     }

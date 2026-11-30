@@ -43,10 +43,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "fieldwork_id": {
       "label": "Fieldwork",
@@ -57,10 +57,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": true,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -83,10 +83,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": true,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -109,9 +109,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -122,16 +122,16 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
       "hiddenInTable": true,
       "hiddenInView": true,
       "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' \u00b7 ', (SELECT d.name FROM datacollector d WHERE d.id = x.data_collector_id), (SELECT a.archive FROM fieldwork a WHERE a.id = x.fieldwork_id)), ''), '#' || x.id) FROM \"fieldworkdatacollector\" x WHERE x.id = main.id",
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', (SELECT d.name FROM datacollector d WHERE d.id = x.data_collector_id), (SELECT a.archive FROM fieldwork a WHERE a.id = x.fieldwork_id)), ''), '#' || x.id) FROM \"fieldworkdatacollector\" x WHERE x.id = main.id",
         "type": "string"
       }
     },
@@ -139,38 +139,34 @@
       "label": "Fieldwork",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.\"fieldwork_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "fieldwork",
           "idKey": "fieldwork_id"
-        },
-        "position": 0
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' \u00b7 ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.\"fieldwork_id\"",
-        "type": "string"
+        }
       }
     },
     "data_collector_label": {
       "label": "Data collector",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"datacollector\" x WHERE x.id = main.\"data_collector_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "datacollector",
           "idKey": "data_collector_id"
-        },
-        "position": 0
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"datacollector\" x WHERE x.id = main.\"data_collector_id\"",
-        "type": "string"
+        }
       }
     }
   },
@@ -191,6 +187,21 @@
           "id": "data_collector_id",
           "colspan": 6
         }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        {
+          "id": "fieldwork_label",
+          "colspan": 12
+        },
+        {
+          "id": "data_collector_label",
+          "colspan": 12
+        },
+        "created_at",
+        "updated_at"
       ]
     }
   }

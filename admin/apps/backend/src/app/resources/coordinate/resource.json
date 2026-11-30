@@ -49,10 +49,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "latitude": {
       "label": "Latitude",
@@ -64,10 +64,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "number"
       }
@@ -82,10 +82,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "number"
       }
@@ -100,10 +100,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -118,10 +118,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -136,10 +136,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -162,9 +162,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -175,9 +175,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
@@ -192,35 +192,32 @@
       "label": "Map",
       "hiddenInTable": true,
       "hiddenInView": false,
-      "fieldInput": {
-        "type": "string",
-        "options": {
-          "format": "coordinate-map",
-          "colspan": 12
-        }
-      },
       "computed": {
         "sql": "SELECT json_object('id', main.id, 'latitude', main.latitude, 'longitude', main.longitude, 'description', main.description)",
         "type": "string"
+      },
+      "fieldInput": {
+        "type": "string",
+        "options": {
+          "format": "coordinate-map"
+        }
       }
     },
     "location_label": {
       "label": "Location",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(', ', (SELECT p.name FROM place p WHERE p.id = x.place_id), (SELECT r.name FROM region r WHERE r.id = x.region_id), (SELECT c.name FROM country c WHERE c.id = x.country_id)), ''), '#' || x.id) FROM \"location\" x WHERE x.id = main.\"location_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "location",
           "idKey": "location_id"
-        },
-        "position": 3
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(', ', (SELECT p.name FROM place p WHERE p.id = x.place_id), (SELECT r.name FROM region r WHERE r.id = x.region_id), (SELECT c.name FROM country c WHERE c.id = x.country_id)), ''), '#' || x.id) FROM \"location\" x WHERE x.id = main.\"location_id\"",
-        "type": "string"
+        }
       }
     }
   },
@@ -252,6 +249,25 @@
         {
           "id": "location_id",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "latitude",
+        "longitude",
+        "description",
+        {
+          "id": "location_label",
+          "colspan": 12
+        },
+        "coordinate_source",
+        "created_at",
+        "updated_at",
+        {
+          "id": "coordinate_map",
+          "colspan": 12
         }
       ]
     }

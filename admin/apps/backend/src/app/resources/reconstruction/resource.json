@@ -73,10 +73,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "blr_index": {
       "label": "Blr index",
@@ -88,10 +88,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "number"
       }
@@ -106,10 +106,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -124,10 +124,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -142,10 +142,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -160,10 +160,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -178,10 +178,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -196,10 +196,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -214,10 +214,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -232,10 +232,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -250,10 +250,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -268,10 +268,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -295,10 +295,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -322,10 +322,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -349,10 +349,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -376,10 +376,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -402,9 +402,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -415,16 +415,16 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
       "hiddenInTable": true,
       "hiddenInView": true,
       "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' \u00b7 ', x.blr_index, x.word, x.english), ''), '#' || x.id) FROM \"reconstruction\" x WHERE x.id = main.id",
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', x.blr_index, x.word, x.english), ''), '#' || x.id) FROM \"reconstruction\" x WHERE x.id = main.id",
         "type": "string"
       }
     },
@@ -432,123 +432,114 @@
       "label": "Contributor",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"blrcontributor\" x WHERE x.id = main.\"contributor_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "blrcontributor",
           "idKey": "contributor_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"blrcontributor\" x WHERE x.id = main.\"contributor_id\"",
-        "type": "string"
+        }
       }
     },
     "reliability_label": {
       "label": "Reliability",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.value, ''), '#' || x.id) FROM \"blrreliability\" x WHERE x.id = main.\"reliability_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "blrreliability",
           "idKey": "reliability_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.value, ''), '#' || x.id) FROM \"blrreliability\" x WHERE x.id = main.\"reliability_id\"",
-        "type": "string"
+        }
       }
     },
     "consonant_structure_label": {
       "label": "Consonant structure",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' ', x.c1, x.c2, x.c3, x.c4), ''), '#' || x.id) FROM \"blrconsonantstructure\" x WHERE x.id = main.\"consonant_structure_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "blrconsonantstructure",
           "idKey": "consonant_structure_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' ', x.c1, x.c2, x.c3, x.c4), ''), '#' || x.id) FROM \"blrconsonantstructure\" x WHERE x.id = main.\"consonant_structure_id\"",
-        "type": "string"
+        }
       }
     },
     "vowel_structure_label": {
       "label": "Vowel structure",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' ', x.v11, x.v12, x.v21, x.v22, x.v3, x.v4), ''), '#' || x.id) FROM \"blrvowelstructure\" x WHERE x.id = main.\"vowel_structure_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "blrvowelstructure",
           "idKey": "vowel_structure_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' ', x.v11, x.v12, x.v21, x.v22, x.v3, x.v4), ''), '#' || x.id) FROM \"blrvowelstructure\" x WHERE x.id = main.\"vowel_structure_id\"",
-        "type": "string"
+        }
       }
     },
     "tone_structure_label": {
       "label": "Tone structure",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' ', x.t11, x.t12, x.t21, x.t22, x.t3, x.t4), ''), '#' || x.id) FROM \"blrtonestructure\" x WHERE x.id = main.\"tone_structure_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "blrtonestructure",
           "idKey": "tone_structure_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' ', x.t11, x.t12, x.t21, x.t22, x.t3, x.t4), ''), '#' || x.id) FROM \"blrtonestructure\" x WHERE x.id = main.\"tone_structure_id\"",
-        "type": "string"
+        }
       }
     },
     "reconstruction_links": {
       "label": "Open in",
       "hiddenInTable": true,
       "hiddenInView": false,
-      "fieldInput": {
-        "type": "string",
-        "options": {
-          "format": "reconstruction-links",
-          "colspan": 12
-        },
-        "position": 0
-      },
       "computed": {
         "sql": "SELECT CAST(main.blr_index AS TEXT)",
         "type": "string"
+      },
+      "fieldInput": {
+        "type": "string",
+        "options": {
+          "format": "reconstruction-links"
+        }
       }
     },
     "reflex_by_blr_entry_id": {
       "label": "Reflexes",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "reflex",
           "foreignKey": "blr_entry_id",
           "columns": [
@@ -565,26 +556,13 @@
               "label": "Variety"
             }
           ]
-        },
-        "position": 1023
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
   "layout": {
     "table": {
       "type": "table",
-      "filterFields": [
-        "word",
-        "word_tone",
-        "english",
-        "french",
-        "noun_class",
-        "distribution"
-      ],
       "rowActions": [
         {
           "type": "link",
@@ -666,6 +644,51 @@
         {
           "id": "tone_structure_id",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        {
+          "id": "reconstruction_links",
+          "colspan": 12
+        },
+        "blr_index",
+        "word_tone",
+        "word",
+        "english",
+        "french",
+        "noun_class",
+        "distribution",
+        "note",
+        "proto_kk",
+        "date_of_entry",
+        {
+          "id": "contributor_label",
+          "colspan": 12
+        },
+        {
+          "id": "reliability_label",
+          "colspan": 12
+        },
+        {
+          "id": "consonant_structure_label",
+          "colspan": 12
+        },
+        {
+          "id": "vowel_structure_label",
+          "colspan": 12
+        },
+        {
+          "id": "tone_structure_label",
+          "colspan": 12
+        },
+        "created_at",
+        "updated_at",
+        {
+          "id": "reflex_by_blr_entry_id",
+          "colspan": 12
         }
       ]
     }

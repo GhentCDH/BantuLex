@@ -55,10 +55,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "project_id": {
       "label": "Project",
@@ -70,10 +70,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -97,10 +97,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -124,10 +124,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -142,10 +142,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -159,9 +159,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -172,16 +172,16 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
       "hiddenInTable": true,
       "hiddenInView": true,
       "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' \u00b7 ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.id",
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.id",
         "type": "string"
       }
     },
@@ -189,69 +189,66 @@
       "label": "Project",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"project\" x WHERE x.id = main.\"project_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "project",
           "idKey": "project_id"
-        },
-        "position": 1
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"project\" x WHERE x.id = main.\"project_id\"",
-        "type": "string"
+        }
       }
     },
     "collection_year_label": {
       "label": "Collection year",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.value || CASE WHEN x.status <> 'known' THEN ' (' || x.status || ')' ELSE '' END, ''), '#' || x.id) FROM \"collectionyear\" x WHERE x.id = main.\"collection_year_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "collectionyear",
           "idKey": "collection_year_id"
-        },
-        "position": 1
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.value || CASE WHEN x.status <> 'known' THEN ' (' || x.status || ')' ELSE '' END, ''), '#' || x.id) FROM \"collectionyear\" x WHERE x.id = main.\"collection_year_id\"",
-        "type": "string"
+        }
       }
     },
     "bulkimport_by_fieldwork_id": {
       "label": "Bulk imports",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "bulkimport",
           "foreignKey": "fieldwork_id",
           "columns": []
-        },
-        "position": 1003
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     },
     "fieldworkconsultant_by_fieldwork_id": {
       "label": "Fieldwork consultants",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "fieldworkconsultant",
           "foreignKey": "fieldwork_id",
           "columns": [
@@ -260,23 +257,21 @@
               "label": "Consultant"
             }
           ]
-        },
-        "position": 1007
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     },
     "fieldworkdatacollector_by_fieldwork_id": {
       "label": "Fieldwork data collectors",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "fieldworkdatacollector",
           "foreignKey": "fieldwork_id",
           "columns": [
@@ -285,23 +280,21 @@
               "label": "Data collector"
             }
           ]
-        },
-        "position": 1009
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     },
     "reflex_by_fieldwork_id": {
       "label": "Reflexes",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "reflex",
           "foreignKey": "fieldwork_id",
           "columns": [
@@ -318,20 +311,18 @@
               "label": "Variety"
             }
           ]
-        },
-        "position": 1022
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
   "layout": {
     "table": {
       "type": "table",
-      "filterFields": [
+      "items": [
+        "id",
         "archive",
+        "project_label",
+        "collection_year_label",
         "data_entered_by"
       ]
     },
@@ -358,6 +349,39 @@
         {
           "id": "data_entered_by",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "archive",
+        {
+          "id": "project_label",
+          "colspan": 12
+        },
+        {
+          "id": "collection_year_label",
+          "colspan": 12
+        },
+        "data_entered_by",
+        "created_at",
+        "updated_at",
+        {
+          "id": "bulkimport_by_fieldwork_id",
+          "colspan": 12
+        },
+        {
+          "id": "fieldworkconsultant_by_fieldwork_id",
+          "colspan": 12
+        },
+        {
+          "id": "fieldworkdatacollector_by_fieldwork_id",
+          "colspan": 12
+        },
+        {
+          "id": "reflex_by_fieldwork_id",
+          "colspan": 12
         }
       ]
     }
