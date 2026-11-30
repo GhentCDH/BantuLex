@@ -30,6 +30,7 @@ services:
 
   # ── Caddy (website + admin proxy) ──────────────────────────────────────────
   # The public site on /, the admin on /admin/ and /api (502 until `just admin` runs).
+  # The site's database is the published copy in published/, made by `just publish-db`.
   # site/ is the web root; /core and /extensions come from Pihka, as build-site does.
   # Localhost only: the admin behind it has no login.
   caddy:
@@ -40,8 +41,9 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./site:/srv/site:ro
       - ./vendor/pihka/pihka:/srv/pihka:ro
-      # The whole folder, not the file: import and reset-db replace bantulex.db.
-      - ./data:/srv/data:ro
+      # Only the published copy (just publish-db), not data/. The folder, not the file:
+      # publish-db replaces bantulex.db.
+      - ${BANTULEX_PUBLISHED:-./published}:/srv/published:ro
 
   # ── Backup (offen/docker-volume-backup) ────────────────────────────────────
   # Archives bantulex.db into backups/ on the schedules in backup-schedules/ (7 daily, 4 weekly,
