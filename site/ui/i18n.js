@@ -192,7 +192,6 @@ const LABELS = {
     consultants: { en: "Consultants", nl: "Informanten" },
     archive: { en: "Archive", nl: "Archief" },
     data_collectors: { en: "Data collectors", nl: "Dataverzamelaars" },
-    data_entered_by: { en: "Data entered by", nl: "Ingevoerd door" },
 };
 
 export const LangContext = createContext("en");
