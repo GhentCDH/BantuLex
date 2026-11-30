@@ -5,6 +5,14 @@ PIHKA_URL     := "http://localhost:9161"
 DIST          := "dist/bantulex"
 DEPLOY_HOST   := env("BANTULEX_DEPLOY_HOST", "")
 DEPLOY_PUBLIC := env("BANTULEX_DEPLOY_PUBLIC", "/data/bantulex_tst/public")
+# Map met de database van de admin en map met de gepubliceerde kopie op de server
+DEPLOY_DATA      := env("BANTULEX_DEPLOY_DATA", "/data/bantulex_tst/data")
+DEPLOY_PUBLISHED := env("BANTULEX_DEPLOY_PUBLISHED", "/data/bantulex_tst/published")
+
+# Gepubliceerde kopie voor de site (publish-db): bron en doelmap, ook gelezen door de caddy-service
+PUBLISH_DB    := env("BANTULEX_DB", "data/bantulex.db")
+PUBLISHED     := env("BANTULEX_PUBLISHED", "published")
+PUBLISH_IMAGE := "python:3.13-alpine"
 
 # Crouton URL
 ADMIN_URL := "http://localhost:4444/admin/"
@@ -55,10 +63,41 @@ export-all: export-evolex export-tofix
 # vendor/pihka is een git submodule van GhentCDH/Pihka en wordt nooit lokaal aangepast.
 # site/ is de eigen BantuLex-UI; van Pihka gebruikt die alleen core/ (engine) en de kaartextensie.
 
-# De site leest data/bantulex.db, dezelfde database die de admin bewerkt; de browser bouwt reflex_search zelf.
+# De site leest niet data/bantulex.db maar een gepubliceerde kopie (publish-db), zonder wat utils/publish/redact.sql
+# weghaalt; de browser bouwt reflex_search zelf.
 
-# Lokale Caddy op {{PIHKA_URL}}: de site (live gemount, herlaad de browser na wijzigingen) en de admin op /admin/
-pihka-up:
+# Kopie van data/bantulex.db via de backup-API (veilig terwijl de admin schrijft), met de regels uit
+# utils/publish/redact.sql, gecontroleerd en met VACUUM. Andere bron of doelmap: BANTULEX_DB, BANTULEX_PUBLISHED.
+
+# Publiceert data/bantulex.db zonder wat utils/publish/redact.sql weghaalt naar published/bantulex.db
+publish-db:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test -f "{{PUBLISH_DB}}" || { echo "{{PUBLISH_DB}} bestaat niet (just import)"; exit 1; }
+    mkdir -p "{{PUBLISHED}}"
+    src="$(cd "$(dirname "{{PUBLISH_DB}}")" && pwd)"
+    out="$(cd "{{PUBLISHED}}" && pwd)"
+    docker run --rm --user "$(id -u):$(id -g)" \
+        -v "$src:/src:ro" -v "$out:/out" -v "{{justfile_directory()}}/utils/publish:/publish:ro" \
+        {{PUBLISH_IMAGE}} python /publish/publish_db.py "/src/$(basename "{{PUBLISH_DB}}")" /out/bantulex.db /publish/redact.sql
+
+# Hetzelfde als publish-db, maar op de server (BANTULEX_DEPLOY_HOST) met Docker daar: de database van de admin
+# in BANTULEX_DEPLOY_DATA naar BANTULEX_DEPLOY_PUBLISHED/bantulex.db.
+
+# Publiceert de database van de admin op de server (zie docs/deployment.md)
+publish-db-server:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test -n "{{DEPLOY_HOST}}" || { echo "Zet BANTULEX_DEPLOY_HOST, bv. user@gcdhdockqas1"; exit 1; }
+    # Script en regels gaan via stdin mee, zodat er niets van de repository op de server hoeft te staan.
+    COPYFILE_DISABLE=1 tar -c -C utils/publish publish_db.py redact.sql | ssh "{{DEPLOY_HOST}}" \
+        "docker run --rm -i -v {{DEPLOY_DATA}}:/src:ro -v {{DEPLOY_PUBLISHED}}:/out {{PUBLISH_IMAGE}} \
+        sh -c 'mkdir /tmp/publish && tar -x -C /tmp/publish && python /tmp/publish/publish_db.py /src/bantulex.db /out/bantulex.db /tmp/publish/redact.sql'"
+
+# Een bewerking in de admin staat pas op de site na de volgende `just publish-db`.
+
+# Lokale Caddy op {{PIHKA_URL}} na publish-db: de site (live gemount, herlaad na wijzigingen) en de admin op /admin/
+pihka-up: publish-db
     docker compose up -d caddy
 
 # Voegt site/ en de gebruikte delen van Pihka samen tot één statische map
@@ -66,13 +105,13 @@ build-site:
     rm -rf {{DIST}}
     mkdir -p {{DIST}}/extensions
     cp -r site/. {{DIST}}/
-    # Oude voorbereide databases in site/database horen niet in de site: Caddy serveert data/bantulex.db.
+    # Oude voorbereide databases in site/database horen niet in de site: Caddy serveert de gepubliceerde kopie.
     rm -rf {{DIST}}/database
     cp -r vendor/pihka/pihka/core {{DIST}}/core
     cp -r vendor/pihka/pihka/extensions/point_map {{DIST}}/extensions/point_map
 
-# Bouwt de site en kopieert ze naar de map die de systeem-Caddy op de server serveert (zie docs/deployment.md)
-deploy: build-site
+# Bouwt de site, kopieert ze naar de server en publiceert daar de database (zie docs/deployment.md)
+deploy: build-site && publish-db-server
     @test -n "{{DEPLOY_HOST}}" || (echo "Zet BANTULEX_DEPLOY_HOST, bv. user@gcdhdockqas1" && exit 1)
     # Gedeelde map: groep via setgid van de server, groepsschrijfbaar, geen maptijden (andermans mappen).
     rsync -rlptvO --chmod=D2775,F664 --delete --delay-updates {{DIST}}/ "{{DEPLOY_HOST}}:{{DEPLOY_PUBLIC}}/"
