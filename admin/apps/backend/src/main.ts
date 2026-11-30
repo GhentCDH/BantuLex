@@ -9,7 +9,7 @@ import { setPrismaClient } from './app/bulk/bulk.service.js';
 import { BlrController } from './app/blr/blr.controller.js';
 import { setPrismaClient as setBlrPrismaClient } from './app/blr/blr.service.js';
 import express from 'express';
-import { Prisma } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,7 +39,10 @@ const app=await NestFactory.create<NestExpressApplication>(AppModule,{logger:['e
 // Bulk imports post thousands of rows; the default JSON limit is 100 kB.
 app.useBodyParser('json',{limit:'25mb'});
 // The bulk API uses the same PrismaClient (and SQLite connection) as Crouton.
-const prismaClient=app.get(DataSourceRegistry,{strict:false}).resolveClient('default');
+const prismaClient=app.get(DataSourceRegistry,{strict:false}).resolveClient('default') as PrismaClient;
+// Connection settings of the default datasource (not in its module: Crouton require()s it, so no top-level await).
+await prismaClient.$executeRawUnsafe('PRAGMA foreign_keys = ON');
+await prismaClient.$executeRawUnsafe('PRAGMA recursive_triggers = OFF');
 setPrismaClient(prismaClient);
 setBlrPrismaClient(prismaClient);
 app.useGlobalFilters(new DatabaseErrors());
