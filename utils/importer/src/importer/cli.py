@@ -46,6 +46,7 @@ from .entries import (
     CriticalErrorEntry,
     DuplicateBeginningIdEntry,
     FallbackUsedEntry,
+    InvalidYearEntry,
     MissingColumnEntry,
     RowContext,
     SkippedNoTermEntry,
@@ -60,6 +61,8 @@ from .entries import (
 from .parsing import (
     append_note,
     chunked,
+    collection_year_status,
+    is_year,
     normalize_key,
     parse_blr_index,
     parse_uncertainty,
@@ -475,12 +478,20 @@ def main() -> None:
                         collection_year = None
                         if f_year_raw is not None:
                             f_year_val, f_unc = parse_uncertainty(f_year_raw)
-                            if f_year_val is None:
-                                year_status = "unknown"
-                            elif f_unc:
-                                year_status = "uncertain"
-                            else:
-                                year_status = "known"
+                            # 'UNKNOWN', 's.d.' and the like keep their text as the
+                            # value, with status unknown.
+                            year_status = collection_year_status(f_year_val, f_unc)
+                            if year_status != "unknown" and not is_year(f_year_val):
+                                # Imported anyway, so nothing is lost; listed in the
+                                # to-fix worklist.
+                                import_report.add(
+                                    InvalidYearEntry(
+                                        loc=ctx.loc("Year of collection"),
+                                        note="Geen jaartal; controleer het jaar van verzameling.",
+                                        original_value=f_year_raw,
+                                        cleaned_value=f_year_val,
+                                    )
+                                )
 
                             if f_unc:
                                 import_report.add(
