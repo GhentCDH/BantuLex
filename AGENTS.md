@@ -25,9 +25,11 @@ just admin        # Build + start the Crouton admin (compose profile "admin", :4
 just admin-dev    # Admin with hot reload (admin/docker-compose.yml, dev profile)
 just admin-test   # Admin typecheck, build and API tests in its dev container
 just admin-e2e    # Admin browser tests: Playwright in the container drives the host Chrome over CDP
-just pihka-up     # Caddy on :9161, a copy of the server's system Caddy: the site, data/bantulex.db and the admin proxy
+just publish-db   # Redacted copy of data/bantulex.db for the site → published/bantulex.db (rules: utils/publish/redact.sql)
+just pihka-up     # publish-db, then Caddy on :9161, a copy of the server's system Caddy: the site, published/bantulex.db and the admin proxy
 just backup-up    # Scheduled backups into backups/ (compose profile "backup"); just backup / just restore <archive>
-just deploy       # Build the site and rsync it to BANTULEX_DEPLOY_HOST:/data/bantulex_tst/public
+just deploy       # Build the site, rsync it to BANTULEX_DEPLOY_HOST:/data/bantulex_tst/public, then publish-db-server
+just publish-db-server  # Publish the server's database to /data/bantulex_tst/published (Docker on the server)
 ```
 
 Python tools can also be run directly via Docker:
@@ -64,7 +66,7 @@ The admin's Prisma schema and resources are introspected from `data/bantulex.db`
 | Service           | Port | Description                                           |
 | ----------------- | ---- | ----------------------------------------------------- |
 | `admin`           | 4444 | Crouton admin app; `admin` profile, edits `data/bantulex.db` (see `admin/README.md`) |
-| `caddy`           | 9161 | Web server (`Caddyfile`): Pihka site on `/`, `data/bantulex.db` on `/database/bantulex.db`, admin proxied on `/admin/` and `/api` |
+| `caddy`           | 9161 | Web server (`Caddyfile`): Pihka site on `/`, `published/bantulex.db` (not `data/`) on `/database/bantulex.db`, admin proxied on `/admin/` and `/api` |
 | `backup`          | —    | offen/docker-volume-backup; `backup` profile, archives `data/bantulex.db` into `backups/` on the schedules in `backup-schedules/`, stopping the admin during the copy |
 | `utils`           | —    | Python build context for import/export tools          |
 
@@ -84,4 +86,4 @@ The canonical data model is in [utils/utilities/src/utilities/model.py](utils/ut
 - Python tools: `utils/utils.env` (`DB_PATH`, `DATA_ROOT`, optional `EXCEL_FILE`, optional `BLR_FILE`); `dev.env` is loaded by Docker Compose for `utils`.
 - Admin: `HOST`, `PORT`, `DATABASE_PATH` (defaults in `admin/Dockerfile`); it has no login, so only expose it on localhost or behind an authenticating proxy.
 
-On the server, the system Caddy serves the site from `/data/bantulex_tst/public` (`just deploy`) and proxies `/admin` and `/api` to the admin container, which is deployed separately from its own compose file (see `docs/deployment.md`). The `caddy` and `backup` services in `compose.yml` are for dev; the backup service can be added to the server's admin compose.
+On the server, the system Caddy serves the site from `/data/bantulex_tst/public` (`just deploy`), the published database from `/data/bantulex_tst/published` and proxies `/admin` and `/api` to the admin container, which is deployed separately from its own compose file (see `docs/deployment.md`). The `caddy` and `backup` services in `compose.yml` are for dev; the backup service can be added to the server's admin compose.

@@ -11,16 +11,66 @@ vendored Preact and SQLite WASM (`core/vendor`) and the map extension
 ```
 data/*.xlsx --just import--> data/bantulex.db <--edits-- admin (Crouton)
                                     |
-                                    +--served as /database/bantulex.db--> browser (Pihka)
+                              just publish-db (copy, redaction rules, check, VACUUM)
+                                    |
+                                    v
+                          published/bantulex.db --served as /database/bantulex.db--> browser (Pihka)
 
 site/ + Pihka --just build-site--> dist/bantulex/ --just deploy--> public/ on the server
 ```
 
-The site and the admin use the same database file. An edit in the admin is
-visible on the site after the next page load; there is no export or publish
-step for data. The database is not in `dist/` and is never copied to the
-server: Caddy serves `data/bantulex.db` at `/database/bantulex.db`, and nothing
-else from `data/`. On the server, that is the file the server's admin edits.
+The site does not read the admin's database. The browser downloads the whole
+database file, so anything in it is public, whatever the site shows. `just
+publish-db` makes a copy without the internal data, and Caddy serves only that
+copy at `/database/bantulex.db`. An edit in the admin is on the site after the
+next publish. The database is not in `dist/`.
+
+## Publish step
+
+`just publish-db` runs `utils/publish/publish_db.py` in a `python:3.13-alpine`
+container (standard library only; no host Python, Node or sqlite3). It:
+
+1. copies `data/bantulex.db` with SQLite's online backup API (the same as the
+   `sqlite3` `.backup` command), which is safe while the admin writes;
+2. runs the rules in `utils/publish/redact.sql` on the copy, in one transaction
+   with foreign keys off;
+3. checks every rule: it fails when a column that a rule sets to NULL still
+   has a value, or a table that a rule deletes from still has rows (within the
+   rule's `WHERE` condition);
+4. runs `VACUUM`, so no removed value survives in free pages, and
+   `PRAGMA quick_check`;
+5. replaces `published/bantulex.db` in one rename. When a step fails, the
+   previous published file stays.
+
+The source database is opened read-only. Set `BANTULEX_DB` to publish another
+file and `BANTULEX_PUBLISHED` to write to another folder; the `caddy` service
+reads the same variable, so it serves what `publish-db` wrote.
+
+### Redaction rules
+
+`utils/publish/redact.sql` holds the rules. Each rule is one of:
+
+```sql
+UPDATE <table> SET <column> = NULL [, <column> = NULL ...] [WHERE <condition>];
+DELETE FROM <table> [WHERE <condition>];
+```
+
+Other statements are refused, because the check could not verify them. Set
+columns to NULL rather than dropping them, so the site's queries keep working.
+The file has no active rules yet; its commented examples show the form:
+
+```sql
+-- UPDATE fieldwork SET data_entered_by = NULL;
+-- DELETE FROM bulkimport;
+```
+
+### When it runs
+
+By hand. In dev, `just pihka-up` runs `publish-db` before it starts Caddy; run
+`just publish-db` again to put later admin edits on the site. On the server,
+`just deploy` publishes after the site is copied, and `just publish-db-server`
+publishes the server's database without a site deploy (see
+[deployment](deployment.md#database)).
 
 ## Layout
 
@@ -67,20 +117,21 @@ The submodule URL is relative (`../Pihka.git`), so it uses the same protocol
 ## Steps
 
 1. **`just import`** fills `data/bantulex.db`; after that, the admin edits it.
-2. **`just pihka-up`** starts the `caddy` service on http://localhost:9161.
-   `site/`, the Pihka submodule and `data/` are mounted live: reload the browser
-   after a change. With `just admin` running, the admin is on
+2. **`just pihka-up`** publishes the database (`just publish-db`) and starts
+   the `caddy` service on http://localhost:9161. `site/`, the Pihka submodule
+   and `published/` are mounted live: reload the browser after a change or a
+   new `just publish-db`. With `just admin` running, the admin is on
    http://localhost:9161/admin/ too.
 3. **`just deploy`** builds `dist/bantulex` (`site/` plus Pihka's `core/` and
-   `extensions/point_map/`) and copies it with rsync to the folder that the
-   system Caddy serves. Set `BANTULEX_DEPLOY_HOST=<user>@<host>` first. Only
-   code changes need a deploy; data changes do not. See
-   [deployment](deployment.md).
+   `extensions/point_map/`), copies it with rsync to the folder that the
+   system Caddy serves and publishes the server's database there. Set
+   `BANTULEX_DEPLOY_HOST=<user>@<host>` first. For data changes only, run
+   `just publish-db-server`. See [deployment](deployment.md).
 
 ## Database loading
 
 The browser downloads the whole database (about 9 MB with zstd) and opens it in
-memory. `data/bantulex.db` has no `reflex_search` or `blr_reconstruction`
+memory. The database has no `reflex_search` or `blr_reconstruction`
 tables: they are perspectives with `"materialize": true`, and the Pihka engine
 builds them with their indexes on every page load (about 0.6 s for 185,000
 reflexes). The site does not use full-text search
@@ -96,14 +147,11 @@ warning), and the engine builds them again from the current data.
 Caddy sends `Cache-Control: no-cache` for the database, HTML, JavaScript, CSS
 and JSON. The browser keeps its copy and revalidates it with the `ETag` (from
 the file's modification time and size) on every load: an unchanged database
-costs one `304` response, a changed one is downloaded again. There is no
-version number to raise after an edit.
+costs one `304` response, a published one is downloaded again. There is no
+version number to raise after a publish.
 
-The admin writes with a rollback journal. A download that runs during a write
-can get a mix of old and new pages; the site can then fail to open the
-database or show inconsistent rows, and a reload fixes it. This is rare,
-because most writes change a few pages in a few milliseconds, but a bulk import
-takes about a second.
+`publish-db` replaces the file in one rename, so a download gets either the
+old or the new file, never a mix, and the admin's writes do not affect it.
 
 ## Web server
 
@@ -115,13 +163,14 @@ local paths:
 | --- | --- | --- |
 | `/admin/*`, `/api/*` | Reverse proxy to `admin:4444` | Reverse proxy to `127.0.0.1:8190` |
 | `/core/*`, `/extensions/point_map/*` | `/srv/pihka` (the Pihka submodule) | `public/`, where `build-site` put them |
-| `/database/bantulex.db` | `/srv/data/bantulex.db` | `/data/bantulex_tst/data/bantulex.db` |
+| `/database/bantulex.db` | `/srv/published/bantulex.db` (`published/`) | `/data/bantulex_tst/published/bantulex.db` |
 | everything else | `/srv/site` (`site/`) | `/data/bantulex_tst/public` |
 
 `/admin` redirects to `/admin/`. Static files and the database get the same
 `no-cache` and compression rules as on the server. The server's
 `security_headers`, `cache_static` and `ugent_only` snippets are not copied.
-The admin has no login; in dev the port is published on localhost only.
+The admin has no login; in dev the port is published on localhost only. The
+`caddy` service mounts only `published/`, not `data/`.
 
 ## Updating Pihka
 
