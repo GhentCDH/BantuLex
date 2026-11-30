@@ -572,7 +572,18 @@ def main() -> None:
                             con_id_tuple,
                         )
                         fieldwork = None
-                        if any(k is not None for k in f_key):
+                        # Not any(k is not None ...): the collector and consultant
+                        # parts are tuples, () when empty, so that was always true
+                        # and every row without fieldwork data shared one empty
+                        # fieldwork instead of getting none.
+                        if (
+                            project
+                            or collection_year
+                            or archive_val
+                            or entered_by
+                            or dc_objects
+                            or con_objects
+                        ):
                             if f_key in fieldworks_cache:
                                 fieldwork = fieldworks_cache[f_key]
                             else:
