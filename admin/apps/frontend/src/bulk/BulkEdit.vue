@@ -17,9 +17,11 @@ import { findByIndex } from '../blr/api';
 
 const TEXT = ['term', 'translation', 'meaning', 'part_of_speech', 'term_morph_analysis', 'semantic_field',
   'scientific_name', 'ipa', 'notes_on_ipa', 'reconstruction_note', 'notes'];
-/** Relation columns, edited through their label and resolved to an id on save (the BLR index to blr_entry_id). */
-const RELATIONS = ['variety_label', 'blr_index'];
-const EDITABLE = [...TEXT, ...RELATIONS];
+/** Relation columns with a server-backed search, edited through their label and resolved to an id on save. */
+const RELATIONS = ['variety_label'];
+/** The BLR index is typed as plain text and resolved to blr_entry_id on save (findByIndex). It is not a grid relation:
+ *  the grid would clear the cell on every keystroke, because it has no separate id column. */
+const EDITABLE = [...TEXT, ...RELATIONS, 'blr_index'];
 /** The grid column that shows an API error on a foreign key. */
 const FIELD_COLUMN: Record<string, string> = { variety_id: 'variety_label', blr_entry_id: 'blr_index' };
 const READONLY = ['id'];
