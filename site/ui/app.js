@@ -7,6 +7,7 @@ import { href, match, useRoute } from "./route.js";
 import { SearchView } from "./views/search.js";
 import { BlrView } from "./views/blr.js";
 import { ReflexView } from "./views/reflex.js";
+import { SourceView } from "./views/source.js";
 import { FeedbackLink } from "./components/feedback.js";
 
 const LOGO = new URL("../core/assets/logo/ghentcdh_logo_blue_text_transparent_bg_square.svg", import.meta.url).href;
@@ -28,15 +29,17 @@ export function App({ store, config }) {
 function Shell({ lang, changeLang }) {
     const t = useT();
     const { path, params } = useRoute();
-    let blr, reflex;
+    let blr, reflex, source;
     const page = (blr = match("/blr/:index", path))
         ? h(BlrView, { key: path, index: blr.index, params })
         : (reflex = match("/reflex/:id", path))
           ? h(ReflexView, { key: path, id: Number(reflex.id) })
-          : h(SearchView, { params });
-    // On large screens the search and BLR pages fill the screen and scroll
-    // inside their results; the reflex page is a document.
-    const fill = reflex ? "" : blr ? "fill-split" : "fill-search";
+          : (source = match("/source/:id", path))
+            ? h(SourceView, { key: path, id: Number(source.id), params })
+            : h(SearchView, { params });
+    // On large screens the search, BLR and source pages fill the screen and
+    // scroll inside their results; the reflex page is a document.
+    const fill = reflex ? "" : blr || source ? "fill-split" : "fill-search";
 
     return h("div", { class: `shell ${fill}` },
         h(Header, { lang, changeLang }),

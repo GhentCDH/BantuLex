@@ -756,6 +756,7 @@ select:disabled, option:disabled { color: var(--muted); }
 
 .detail-head h1 { font: 600 clamp(1.8rem, 4vw, 2.6rem) var(--font-forms); }
 .ipa { margin: .25rem 0 0; font-family: var(--font-forms); color: var(--muted); }
+.source-title { margin: .5rem 0 0; font-size: 1.1rem; font-style: italic; }
 .glosses { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; font-size: 1.1rem; }
 
 .detail-grid {
