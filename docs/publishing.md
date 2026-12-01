@@ -100,6 +100,11 @@ the reflex level, English searches `reflex.meaning` and French searches
 `reconstruction.french`. The semantic mode is a placeholder for a later
 embedding-based search.
 
+"Download CSV" (on the search and BLR pages, in every view) saves all rows that
+match the current filters as UTF-8 CSV with a BOM, so Excel keeps the
+diacritics: the table columns, plus the coordinates for reflexes. It uses
+Pihka's `toCsv` (`core/ui/runtime/csv.js`).
+
 Pihka's own documentation explains the engine and the map extension: see
 `vendor/pihka/ARCHITECTURE.md` and `vendor/pihka/pihka/extensions/point_map/README.md`.
 

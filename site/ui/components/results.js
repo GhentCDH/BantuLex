@@ -5,7 +5,8 @@
  * index or Guthrie zone). BLR results only have the table.
  */
 import { h } from "preact";
-import { useMemo } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
+import { toCsv } from "../../core/ui/runtime/csv.js";
 import { useApp } from "../context.js";
 import { useT } from "../i18n.js";
 import { href } from "../route.js";
@@ -64,6 +65,7 @@ export function Results({ state, update, baseFilters = {}, hiddenColumns = [], o
                         onClick: () => state.show !== name && onShow(name),
                     }, t(name === "blr" ? "showBlrs" : "showReflexes")))),
             h(ResultCount, { table: kind.table, filters, label: state.show === "blr" ? "blrResults" : "results" }),
+            h(DownloadCsv, { kind, filters, sort: state.sort ?? kind.defaultSort, columns, show: state.show }),
             onClear && h("button", { type: "button", class: "link-button", onClick: onClear }, t("clearAll")),
             h("span", { class: "spacer" }),
             shown === "words" && select("wordsOf", t("wordsOf"), [["term", t("wordTerm")], ["blr", t("wordBlr")]]),
@@ -95,6 +97,39 @@ function ResultCount({ table, filters, label }) {
         key,
     );
     return h("strong", { class: "result-count", "aria-live": "polite" }, data == null ? "…" : t(label, data));
+}
+
+/**
+ * Downloads every row that matches the filters, in the table's sort order:
+ * the visible columns, plus the coordinates for reflexes. The BOM makes
+ * Excel read the file as UTF-8, so tone marks and IPA survive.
+ */
+function DownloadCsv({ kind, filters, sort, columns, show }) {
+    const t = useT();
+    const { store } = useApp();
+    const [busy, setBusy] = useState(false);
+    const download = async () => {
+        setBusy(true);
+        try {
+            const { rows } = await store.queryTable(kind.table, { filters, sort, pageSize: null });
+            const names = columns.map((column) => column.name).concat(show === "reflex" ? ["latitude", "longitude"] : []);
+            const blob = new Blob(["\ufeff" + toCsv(names, rows)], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = Object.assign(document.createElement("a"), {
+                href: url,
+                download: show === "blr" ? "bantulex-blrs.csv" : "bantulex-reflexes.csv",
+            });
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) {
+            console.error("[bantulex] CSV download failed", error);
+            alert(t("error"));
+        } finally {
+            setBusy(false);
+        }
+    };
+    return h("button", { type: "button", class: "link-button", disabled: busy, title: t("downloadCsvHint"), onClick: download },
+        busy ? t("loading") : t("downloadCsv"));
 }
 
 function TableResults({ state, update, filters, columns, kind }) {
