@@ -37,3 +37,18 @@ patch(
   'enableCreate: !!(i.operations.create && i.schema?.ui),',
   'enableCreate: e.enableCreate !== false && !!(i.operations.create && i.schema?.ui),',
 );
+// The autocomplete control drops fieldInput.options.clearable, so an optional relation could not be cleared in a form.
+patch('autocomplete clearable option', 'crouton-vue', '\t"enableCreate",\n\t"dataField",\n\t"skipAuth"\n]', '\t"enableCreate",\n\t"dataField",\n\t"skipAuth",\n\t"clearable"\n]');
+patch(
+  'autocomplete clearable prop',
+  'crouton-vue',
+  '"enable-create": m.value.enableCreate,',
+  '"enable-create": m.value.enableCreate,\n\t\t\tclearable: !!M(u)?.clearable,',
+);
+// Its clear button only empties the text; the form value stays until a change event, so emit one.
+patch(
+  'autocomplete clear',
+  'crouton-vue',
+  'a("update:modelValue", ""), a("clear"), g(() => s.value?.focus());',
+  'a("update:modelValue", ""), a("change", void 0), a("clear"), g(() => s.value?.focus());',
+);
