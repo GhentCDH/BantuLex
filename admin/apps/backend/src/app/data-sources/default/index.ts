@@ -9,7 +9,10 @@ if (!existsSync(databasePath)) throw new Error(`Database does not exist: ${datab
 export const prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({url:`file:${databasePath}`,timeout:5000}) });
 // No top-level await here: Crouton loads this module with require() (ERR_REQUIRE_ASYNC_MODULE).
 // main.ts sets the connection PRAGMAs (foreign_keys, recursive_triggers) before the server listens.
-/** Largest page the API serves; the bulk edit grid offers up to this. */
+/**
+ * Largest page the API serves; the bulk edit grid offers up to this. Keep it at least 500: Crouton's *Download CSV*
+ * loads pages of 500 rows and stops at the first shorter page, so a smaller cap would truncate exports.
+ */
 export const MAX_PAGE_SIZE = 500;
 /** Bounds page sizes and gives every list a stable default order. */
 class BantuLexAdapter extends PrismaDataSourceAdapter {
