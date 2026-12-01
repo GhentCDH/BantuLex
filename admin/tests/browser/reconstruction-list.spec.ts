@@ -45,3 +45,14 @@ test('filters on the BLR index, relation labels and structures (#58)',async({pag
  await menu.getByRole('button',{name:'Apply',exact:true}).click();
  await total(page,n("select count(*) n from reconstruction r join blrreliability x on x.id=r.reliability_id where x.value in ('5','6')"));
 });
+test('the search box finds a BLR index exactly (#56)',async({page})=>{
+ await openList(page);
+ const search=page.getByRole('textbox',{name:'Search...'});
+ await search.fill('1025');
+ await expect(page).toHaveURL(/q=1025/);
+ await total(page,1);
+ await expect(page.getByRole('row').filter({hasText:'1025'})).toHaveCount(1);
+ await search.fill('bitter');
+ await expect(page).toHaveURL(/q=bitter/);
+ await expect(page.getByText(/of \d+ records/)).toBeVisible();
+});
