@@ -47,7 +47,12 @@
         "vowel_structure_id",
         "tone_structure_id",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "contributor_label",
+        "reliability_label",
+        "consonant_structure_label",
+        "vowel_structure_label",
+        "tone_structure_label"
       ]
     },
     "findOne": true,
