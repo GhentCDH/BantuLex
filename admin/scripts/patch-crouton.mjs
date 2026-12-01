@@ -75,3 +75,21 @@ patchRegExp(
   (_, head, extract, error, rest) => `${head}${extract}(${error}) ?? ${rest}`,
   ' ?? "Error deleting data")',
 );
+// Search, filters and page size go back to page 1, but a new sort (header click or the column menu's sort) kept the
+// current page, so the rows seemed to jump. The list state's updateRequest now resets the page whenever the sort
+// changes and no page is given.
+patchRegExp(
+  'sort resets page',
+  'crouton-vue',
+  /(updateRequest = \((\w+)\) => \{\n\t*let \w+ = \{\n\t*\.\.\.this\.requestData\.value,\n(\t*))(\.\.\.\2\n)/,
+  (_, head, request, indent, rest) => `${head}..."sort" in ${request} && !("page" in ${request}) && { page: 1 },\n${indent}${rest}`,
+  ' && !("page" in ',
+);
+// Prisma orders only by the chosen column, so rows with equal values (e.g. 709 sources with "year uncertain" false)
+// came back in any order and could move between pages. Add the id as a tiebreaker.
+patch(
+  'sort id tiebreaker',
+  'crouton-api',
+  'if (allowed && root !== this.config.idField && !allowed.includes(root)) return void 0;\n    return buildSort(sort, sortDir);',
+  'if (allowed && root !== this.config.idField && !allowed.includes(root)) return void 0;\n    const idField = this.config.idField ?? "id";\n    return root === idField ? buildSort(sort, sortDir) : [buildSort(sort, sortDir), { [idField]: "asc" }];',
+);
