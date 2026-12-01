@@ -10,7 +10,7 @@ import { useApp } from "../context.js";
 import { useT } from "../i18n.js";
 import { href } from "../route.js";
 import { useQuery } from "../use-query.js";
-import { PAGE_SIZE, RESULT_KINDS, toFilters } from "../search-state.js";
+import { BLR_PENDING, PAGE_SIZE, RESULT_KINDS, toFilters } from "../search-state.js";
 import { ColumnFilter } from "./column-filter.js";
 import { useMapTheme } from "./base-map.js";
 import { PointMap, toPoints } from "./point-map.js";
@@ -160,9 +160,11 @@ function TableResults({ state, update, filters, columns, kind }) {
 }
 
 function Cell({ column, row }) {
+    const t = useT();
     const value = row[column.name];
     if (value == null || value === "") return null;
     if (column.link === "reflex") return h("a", { href: href(`/reflex/${row.id}`) }, value);
+    if (column.link === "blr" && value === BLR_PENDING) return h("span", { class: "muted" }, t("blrPending"));
     if (column.link === "blr")
         return h("a", { class: "blr-chip", href: href(`/blr/${encodeURIComponent(value)}`), title: row.blr_english ?? "" }, value);
     // Long glosses are clamped to a few lines; the full text is in the tooltip.
@@ -186,10 +188,11 @@ function MapResults({ filters, colorBy, wordsOf, showZones }) {
     const { data, error, loading } = useQuery(() => loadAllRows(store, filters, key), key);
     const theme = useMapTheme();
     const column = colorBy === "zone" ? "zone" : "blr_label";
-    const { points, legend } = useMemo(
-        () => toPoints(data ?? [], column, { neutral: ["—"], theme }),
-        [data, column, theme],
-    );
+    const { points, legend } = useMemo(() => {
+        const result = toPoints(data ?? [], column, { neutral: ["—", BLR_PENDING], theme });
+        const label = (item) => (column === "blr_label" && item.value === BLR_PENDING ? { ...item, value: t("blrPending") } : item);
+        return { points: result.points, legend: result.legend?.map(label) ?? null };
+    }, [data, column, theme, t.lang]);
     // Coloured by zone, each zone gets the colour of its pins.
     const zones = useMemo(() => {
         if (!showZones) return null;
@@ -210,7 +213,8 @@ export function ReflexPopup({ row }) {
         h("a", { class: "popup-term", href: href(`/reflex/${row.id}`) }, row.term ?? "—"),
         row.meaning && h("p", null, `‘${row.meaning}’`),
         h("p", { class: "muted" }, [row.variety, row.guthrie].filter(Boolean).join(" · ")),
-        row.blr_index && h("p", null,
+        row.blr_index === BLR_PENDING && h("p", { class: "muted" }, t("blrPending")),
+        row.blr_index && row.blr_index !== BLR_PENDING && h("p", null,
             h("a", { class: "blr-chip", href: href(`/blr/${encodeURIComponent(row.blr_index)}`) }, `${t("colorBlr")} ${row.blr_index}`),
             row.blr_english ? ` ${row.blr_english}` : ""));
 }

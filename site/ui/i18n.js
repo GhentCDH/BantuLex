@@ -70,6 +70,8 @@ const STRINGS = {
         sources: "Sources",
         reconstruction: "Reconstruction",
         noBlr: "This reflex has no BLR index.",
+        blrPending: "BLR pending",
+        blrPendingText: "The reconstruction of this reflex is not published yet.",
         noBlrRow: "No reconstruction exists for this BLR index.",
         openBlr: "All reflexes of this BLR",
         aboutText:
@@ -140,6 +142,8 @@ const STRINGS = {
         sources: "Bronnen",
         reconstruction: "Reconstructie",
         noBlr: "Deze reflex heeft geen BLR-index.",
+        blrPending: "BLR in behandeling",
+        blrPendingText: "De reconstructie van deze reflex is nog niet gepubliceerd.",
         noBlrRow: "Er bestaat geen reconstructie voor deze BLR-index.",
         openBlr: "Alle reflexen van deze BLR",
         aboutText:

@@ -9,6 +9,7 @@ import { h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { useApp } from "../context.js";
 import { useT } from "../i18n.js";
+import { BLR_PENDING } from "../search-state.js";
 
 const VISIBLE_VALUES = 200;
 const COMMIT_MS = 400;
@@ -79,7 +80,8 @@ function ValueList({ table, column, filters, values, onValues }) {
 
     const chosen = new Set(values);
     const toggle = (value) => onValues(chosen.has(value) ? values.filter((v) => v !== value) : [...values, value]);
-    const display = (value) => (value == null ? t("empty") : String(value));
+    const display = (value) =>
+        value == null ? t("empty") : column === "blr_index" && value === BLR_PENDING ? t("blrPending") : String(value);
     const needle = find.trim().toLowerCase();
     // Selected values stay listed, also when the other filters exclude them.
     const options = counts
