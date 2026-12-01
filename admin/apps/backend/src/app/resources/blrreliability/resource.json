@@ -51,10 +51,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "value": {
       "label": "Value",
@@ -66,10 +66,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -83,9 +83,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -96,9 +96,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
@@ -113,20 +113,18 @@
       "label": "Reconstructions",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "reconstruction",
           "foreignKey": "reliability_id",
           "columns": []
-        },
-        "position": 1016
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
@@ -142,6 +140,18 @@
         {
           "id": "value",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "value",
+        "created_at",
+        "updated_at",
+        {
+          "id": "reconstruction_by_reliability_id",
+          "colspan": 12
         }
       ]
     }

@@ -63,10 +63,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "t11": {
       "label": "T11",
@@ -78,10 +78,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -96,10 +96,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -114,10 +114,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -132,10 +132,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -150,10 +150,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -168,10 +168,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -185,9 +185,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -198,9 +198,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
@@ -215,20 +215,18 @@
       "label": "Reconstructions",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "reconstruction",
           "foreignKey": "tone_structure_id",
           "columns": []
-        },
-        "position": 1019
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
@@ -264,6 +262,23 @@
         {
           "id": "t4",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "t11",
+        "t12",
+        "t21",
+        "t22",
+        "t3",
+        "t4",
+        "created_at",
+        "updated_at",
+        {
+          "id": "reconstruction_by_tone_structure_id",
+          "colspan": 12
         }
       ]
     }

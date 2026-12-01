@@ -105,7 +105,7 @@ test('bulk edit: a partial PATCH changes only its fields, null clears, wrong typ
   const linked=await request(s.base,`/reflex/${before.id}`,'PATCH',{blr_entry_id:rec.id});
   assert.equal(linked.status,200,JSON.stringify(linked));
   assert.equal(sql(db,'select blr_entry_id from reflex where id=?',[before.id])[0].blr_entry_id,rec.id);
-  const shown=await request(s.base,`/reflex?pageSize=1&filter=id:${before.id-1}:gt&filter=id:${before.id+1}:lt`);
+  const shown=await request(s.base,`/reflex?pageSize=1&filter=id:${before.id}:equals`);
   assert.equal(shown.body.data[0].blr_index,String(rec.blr_index));
   const cleared=await request(s.base,`/reflex/${before.id}`,'PATCH',{blr_entry_id:null});
   assert.equal(cleared.status,200);assert.equal(sql(db,'select blr_entry_id from reflex where id=?',[before.id])[0].blr_entry_id,null);

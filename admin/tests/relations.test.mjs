@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {inventory,sql,copyDatabase,startServer,stopServer,request} from './helpers.mjs';
 // Detail-view relations: "relation-link" label columns link to the parent record, "related-table" columns list the
-// children through the list API, with an open gt/lt interval on the foreign key (Crouton's `equals` is not cast to a number).
+// children through the list API, with an `equals` filter on the foreign key.
 const resources=Object.fromEntries(inventory.map(t=>[t.table,JSON.parse(readFileSync(`apps/backend/src/app/resources/${t.table}/resource.json`))]));
 const calculated=format=>Object.entries(resources).flatMap(([table,r])=>Object.values(r.columns).filter(c=>c.computed&&c.fieldInput?.options?.format===format).map(c=>({table,...c.fieldInput.options})));
 const links=calculated('relation-link'),tables=calculated('related-table');
@@ -21,7 +21,7 @@ test('related-table query returns exactly the children of a record, paged',async
   for(const t of tables) {
    const parent=sql(db,`select "${t.foreignKey}" id,count(*) n from "${t.childResource}" where "${t.foreignKey}" is not null group by 1 order by 2 desc limit 1`)[0];
    if(!parent) continue;
-   const r=await request(s.base,`/${t.childResource}?pageSize=5&page=1&filter=${t.foreignKey}:${parent.id-1}:gt&filter=${t.foreignKey}:${parent.id+1}:lt`);
+   const r=await request(s.base,`/${t.childResource}?pageSize=5&page=1&filter=${t.foreignKey}:${parent.id}:equals`);
    assert.equal(r.status,200,JSON.stringify(r));
    assert.equal(r.body.request.count,parent.n,`${t.table} → ${t.childResource}`);
    assert.ok(r.body.data.length===Math.min(5,parent.n)&&r.body.data.every(row=>row[t.foreignKey]===parent.id));

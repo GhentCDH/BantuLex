@@ -37,6 +37,14 @@ The build downloads the basemap from the newest Protomaps daily build; `--build-
 
 Open http://localhost:4444/admin/. The container runs as uid 1000 (`node`), so the mounted data directory must be writable by that uid; SQLite also writes journal files next to the database. `HOST`, `PORT` and `DATABASE_PATH` can be overridden with `-e`. There is no login, so publish the port only on localhost or behind an authenticating reverse proxy. The build stage needs about 2 GB of free Docker disk.
 
+Request handling follows Crouton 0.2's security defaults (migration Step 15):
+
+- **No login.** Crouton 0.2 makes resources non-public by default only when an auth provider is configured. This admin configures none, so every resource stays open; access control is the VPN or authenticating proxy in front of it.
+- **Rate limit** (`@nestjs/throttler`): `RATE_LIMIT_PER_MINUTE` API requests per client per minute, default 6000. That is ten times Crouton's scaffold default, because the reflexes editor saves one row per request (a fill over a 500-row page is 500 requests). A bulk import is a single request.
+- **`TRUST_PROXY`**: set it behind a reverse proxy, so the rate limit keys on the client's address instead of the proxy's (Express `trust proxy`: a hop count such as `1`, `true`, or a name such as `loopback`). The repository's `compose.yml` sets `TRUST_PROXY=1` for the admin behind Caddy.
+- **Headers and CORS**: `helmet` sets security headers (no Content-Security-Policy, and no HSTS: that belongs to the HTTPS proxy). CORS stays off unless `CORS_ORIGINS` lists other origins (comma-separated) that call the API; the UI is served from the same origin.
+- Filters and sorts are limited to declared columns: a `?filter=` on an undeclared field returns 400, and an undeclared sort is ignored. `pageSize` is capped at 500 by the datasource adapter (Crouton's maximum is 10000).
+
 ## Database
 
 `DATABASE_PATH` (default `data/bantulex.db`) resolves relative to `admin/` (the folder containing `crouton.json`), regardless of the launch directory; in the containers that is `/app`, where the root `data/` folder is mounted. Set `DATABASE_PATH` to use a different file and `PORT` to change the backend port. The server refuses to create a missing database. The admin does not back up the database; stop the app before replacing `bantulex.db` with a copy.
@@ -45,7 +53,7 @@ No migrations, seeds, resets, `db push`, or automatic schema synchronization run
 
 ## Configuration
 
-`crouton.json` configures the title, navigation groups, resource directories, and explicit saving. Each `apps/backend/src/app/resources/<table>/resource.json` configures the data source (`source`), endpoints and their search and filter fields (`operations`), columns (computed columns carry `computed.sql`), lookup labels, the form layout (`layout.form.items`, modal size in `layout.form.container`), and visibility. The files follow Crouton's v1 schema (`$schema`); check them with `docker compose run --rm dev pnpm crouton validate --strict`. The main lists (reflexes, reconstructions, varieties, sources, fieldwork) have a filter builder from `layout.table.filterFields`, limited to text fields: Crouton's `contains`/`equals` filters fail (400) on number, boolean and foreign-key columns. Reflexes and reconstructions have a *View on public site* row action (`layout.table.rowActions`, links to `/#/reflex/{id}` and `/#/blr/{blr_index}` on the same host). A table node without `items` keeps all columns; listing `items` limits the table to those columns. Generated Prisma/Zod files are build artifacts; JSON resources are the maintained application definition.
+`crouton.json` configures the title, navigation groups, resource directories, and explicit saving. Each `apps/backend/src/app/resources/<table>/resource.json` configures the data source (`source`), endpoints and their search and filter fields (`operations`), columns (computed columns carry `computed.sql`), lookup labels, the form layout (`layout.form.items`, modal size in `layout.form.container`), the detail view layout (`layout.view.items`), and visibility. The files follow Crouton's v1 schema (`$schema`); check them with `docker compose run --rm dev pnpm crouton validate`. `operations.findAll.filter` is the API's filter allowlist; filter values are cast to the column type, so `blr_index:102:equals` or `variety_id:5:equals` work on number and foreign-key columns. Crouton offers that whole allowlist in the table's filter builder, but the admin's own pages need the ids and foreign keys in it, so `apps/backend/src/app/filter-builder.ts` limits the builder to a few text columns per main list (reflexes, reconstructions, varieties, sources, fieldwork); other resources have no filter builder. Relation paths used by the reflexes import's pickers (`place.name`, `project.name`, …) must be listed in the allowlist too; they get no builder control. Reflexes and reconstructions have a *View on public site* row action (`layout.table.rowActions`, links to `/#/reflex/{id}` and `/#/blr/{blr_index}` on the same host). A table node without `items` keeps all columns; listing `items` limits the table to those columns. Generated Prisma/Zod files are build artifacts; JSON resources are the maintained application definition.
 
 The default datasource adapter only bounds page sizes and sorts lists by `id` by default. Every table, including the junctions `fieldworkdatacollector` and `fieldworkconsultant`, has an integer `id`; the junctions have a unique (fieldwork, person) pair. Ordinary CRUD, validation, search, pagination, forms, modals, and navigation are provided by Crouton.
 
@@ -65,7 +73,7 @@ When the importer's schema changes (`utils/utilities/src/utilities/model.py`):
 docker compose run --rm dev sh -c "pnpm typecheck && pnpm build && pnpm test"
 ```
 
-The API tests (`pnpm test`) copy `data/bantulex.db` (in the container: the mounted root database, opened read-only) to the system temporary directory and run local test servers on the copy; they never write to the real database. They check every table/column, independent SQLite persistence, server restart, constraints, nulls, search, and unique junction pairs. `tests/bulk.test.mjs` imports 5,000 rows and checks the dry run, the rollback of an invalid import and undo.
+The API tests (`pnpm test`) copy `data/bantulex.db` (in the container: the mounted root database, opened read-only) to the system temporary directory and run local test servers on the copy; they never write to the real database. They check every table/column, independent SQLite persistence, server restart, constraints, nulls, search, integer and foreign-key filters, the filter builder columns, and unique junction pairs. `tests/bulk.test.mjs` imports 5,000 rows and checks the dry run, the rollback of an invalid import and undo.
 
 The browser tests (Playwright) do not run a browser in the container: they drive a Chrome on the host over the DevTools protocol (`tests/browser/fixtures.ts`). Chrome 136+ refuses remote debugging on the default profile, so start a dedicated instance with its own profile:
 
@@ -79,15 +87,18 @@ The `e2e` service runs `pnpm test:e2e` with the same mounts as `dev`. It connect
 
 ## Framework compatibility
 
-Runtime dependencies use exact published Crouton API/Vue/core/generator/CLI **0.0.1-alpha.88**. Do not replace these with the npm `latest` tag: it points at an older release (use the `alpha` tag). Modal and notification services come from `@ghentcdh/crouton-vue` (it no longer uses `@ghentcdh/ui`).
+Runtime dependencies use exact published Crouton API/Vue/core/generator/CLI **0.2.0**. The same version is listed in `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, because pnpm refuses packages younger than its minimum release age. Modal and notification services come from `@ghentcdh/crouton-vue` (it no longer uses `@ghentcdh/ui`). `pnpm crouton migrate` also writes agent files (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.cursor/`, `.crouton/`) into `admin/`; they are gitignored.
+
+Crouton loads the datasource module (`apps/backend/src/app/data-sources/default/index.ts`) with `require()`, so it must not use top-level `await`; the SQLite PRAGMAs (`foreign_keys`, `recursive_triggers`) are set in `main.ts`.
 
 `scripts/patch-crouton.mjs`, run by postinstall and setup, applies narrowly scoped corrections to the pinned distribution. Each patch locates its (content-hashed) file by the code it rewrites, is idempotent, and prints a warning instead of failing when upstream has changed the target:
 
-- Preserve valid empty TEXT values separately from SQL NULL.
-- Use SQLite placeholders for computed-column queries (readable relation labels and map data).
-- Build the table and view layouts from regular columns only: computed columns are injected separately, and were otherwise shown twice in tables.
-- Leave computed columns out of the default search fields (resources without `operations.findAll.search`, e.g. the fieldwork junctions), since they are not database fields.
-- Treat only ISO-like `YYYY-MM-DD` strings as dates in the detail view (otherwise "6641" is shown as a date).
+- Preserve valid empty TEXT values separately from SQL NULL (Crouton turns `""` into null for every nullable field).
+- Place computed columns at their position in `layout.table.items` (otherwise they all come after the regular columns).
+- Respect `enableCreate: false` on relation autocompletes (otherwise every one shows *Create new*).
+- Pass `clearable` to the autocomplete control and let its clear button reset the form value, so an optional relation can be cleared (optional relation fields set `fieldInput.options.clearable`).
+
+The server logs warnings like `layout.table: column "variety_label" not found in visible table columns — skipping` at startup: Crouton builds the layouts from the regular columns first and adds the computed columns afterwards. The columns are shown.
 
 These are framework fixes, not replacement application forms. Since alpha.82, unique-constraint violations are returned by Crouton as field validation errors (HTTP 400, code `unique`) rather than by the application's 409 mapping.
 
@@ -151,9 +162,9 @@ The API returns flat records; the detail (View) modal shows the relations betwee
 - `relation-link` on a `<name>_label` column: the related record's label as a link to its view, with an *Edit* link, e.g. a reflex's variety, location, fieldwork and BLR entry. Options: `linkResource` (the related resource) and `idKey` (the foreign key column of this record). Tables and forms are unchanged: tables show the plain label, forms the autocomplete.
 - `related-table` on a column `<child>_by_<foreign key>` (`computed.sql: SELECT CAST(main.id AS TEXT)`, hidden in tables): a paged table of the records that point to this one, with view and edit links, e.g. the reflexes of a fieldwork. Options: `childResource`, `foreignKey` and `columns` (`[{key, label}]`, shown after the record's `display_label`).
 
-Every `relation-link` has its reverse `related-table` (checked by `tests/relations.test.mjs`). Crouton's own relation columns (`format: relation`) are not used: their labels come from a single field of the related row instead of the composite `display_label`, and a visible one-to-many relation loads all children (thousands of reflexes) with the record. The table queries the list API with `filter=<fk>:<id-1>:gt&filter=<fk>:<id+1>:lt`, because Crouton's `equals` filter is not cast to a number for integer columns.
+Every `relation-link` has its reverse `related-table` (checked by `tests/relations.test.mjs`). Crouton's own relation columns (`format: relation`) are not used: their labels come from a single field of the related row instead of the composite `display_label`, and a visible one-to-many relation loads all children (thousands of reflexes) with the record. The table queries the list API with `filter=<fk>:<id>:equals`.
 
-Crouton opens a record's modal from `?id=&event=` only when its resource view mounts, and its modals are global, so the frontend keys the resource view by resource and closes open modals when navigation changes resource; browser back and forward follow the links.
+Crouton opens a record's modal from `?id=&event=` only when its resource view mounts, and its modals are global, so the frontend keys the resource view by resource and closes open modals when navigation changes resource; browser back and forward follow the links. Crouton 0.2 reloads every resource definition once its translations have loaded, which lost a deep link's modal when the view mounted earlier, so the pages render after the first `/_app/translations` response.
 
 ## Coordinate maps
 

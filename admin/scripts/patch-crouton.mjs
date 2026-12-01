@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-// Narrow corrections to the pinned Crouton 0.0.1-alpha.88 distribution.
+// Narrow corrections to the pinned Crouton 0.2.0 distribution.
 // Bundle filenames are content-hashed, so each patch locates its file by the code it rewrites.
 // Every patch is idempotent and warns (instead of failing install) when its target has changed upstream.
 const dist = (pkg) => join('node_modules/@ghentcdh', pkg, 'dist');
@@ -13,17 +13,56 @@ function patch(name, pkg, from, to, applied = to) {
   for (const [file, source] of targets) writeFileSync(file, source.replace(from, to));
   console.log(`crouton patch: ${name} (${targets.length} file${targets.length > 1 ? 's' : ''})`);
 }
-// Preserve empty TEXT values if the generated schema accepts them. Null remains null.
-patch('empty TEXT', 'crouton-api', 'if (out[key] === "") {', 'if (out[key] === "" && !this.schema.shape[key]?.safeParse("").success) {');
-// Crouton's calculated-column helper emits PostgreSQL placeholders; this app uses SQLite.
-patch('SQLite placeholders', 'crouton-api', 'ids.map((_, i) => `$${i + 1}`).join(", ")', 'ids.map(() => "?").join(", ")');
-// Without operations.findAll.search, `q` falls back to every searchable column, including computed ones that are not
-// database fields (e.g. display_label), which makes the list query fail with 400.
-patch('search fallback', 'crouton-core', 'var isSearchableColumn = (c) => !c.idField && ', 'var isSearchableColumn = (c) => !c.idField && !c.computed && ');
-patch('search fallback', 'crouton-api', 'var isSearchableColumn = /* @__PURE__ */ __name((c) => !c.idField && ', 'var isSearchableColumn = /* @__PURE__ */ __name((c) => !c.idField && !c.computed && ');
-// Computed columns (columns[id].computed) are injected into the table and view as calculated columns; building the
-// layouts from them as well showed each one twice in the table.
-patch('computed columns once', 'crouton-api', 'const visibilityColumns = resolveColumnVisibility(enrichedColumns, json.layout);', 'const visibilityColumns = resolveColumnVisibility(enrichedColumns.filter((c) => !c.computed), json.layout);');
-// The detail view renders any value that `new Date()` accepts as a date, so "6641" or "1990" became "1 Jan 6641".
-// Only ISO-like YYYY-MM-DD strings are dates here.
-patch('date detection', 'crouton-vue', 't.resource ? Jc : hs(e) ? jc', 't.resource ? Jc : typeof e == "string" && /^\\d{4}-\\d{2}-\\d{2}/.test(e) && hs(e) ? jc');
+/** Like patch(), for targets that contain minified names: `from` is a regular expression, `to` its replacer. */
+function patchRegExp(name, pkg, from, to, applied) {
+  const files = jsFiles(pkg).map((file) => [file, readFileSync(file, 'utf8')]);
+  if (files.some(([, source]) => source.includes(applied))) return console.log(`crouton patch: ${name} (already applied)`);
+  const targets = files.filter(([, source]) => from.test(source));
+  if (!targets.length) return console.warn(`crouton patch: ${name} — target not found; check whether upstream fixed it`);
+  for (const [file, source] of targets) writeFileSync(file, source.replace(from, to));
+  console.log(`crouton patch: ${name} (${targets.length} file${targets.length > 1 ? 's' : ''})`);
+}
+// Preserve empty TEXT values if the generated schema accepts them: Crouton turns "" into null for every nullable
+// field, which would erase the difference between an empty text and SQL NULL. Null remains null.
+patch(
+  'empty TEXT',
+  'crouton-api',
+  'if (out[key] === "" && this.nullableKeys.includes(key)) {',
+  'if (out[key] === "" && this.nullableKeys.includes(key) && !this.schema.shape[key]?.safeParse("").success) {',
+);
+// Computed columns listed in layout.table.items are placed by an order built from the regular columns only, so they
+// all ended up after the regular ones (e.g. fieldwork's project and collection year after "data entered by").
+patch(
+  'computed column order',
+  'crouton-api',
+  'order: nodeFieldIdOrder(resolveLayoutContext(layout, columns.filter((c) => !c.computed), kind), kind)',
+  'order: nodeFieldIdOrder(resolveLayoutContext(layout, columns, kind), kind)',
+);
+// A resource-backed autocomplete shows "Create new" whenever the related resource can be created, ignoring
+// fieldInput.options.enableCreate: false (relations are picked here, never created from another form).
+// The options object is the one whose `.resource` the preceding rememberValue reads.
+patchRegExp(
+  'autocomplete enableCreate',
+  'crouton-vue',
+  /(rememberValue: \(\w+, \w+\) => \{\n[^\n]*\((\w+)\.resource, [^\n]*\n\t*\},\n\t*enableCreate: )(!!\((\w+)\.operations\.create && \4\.schema\?\.ui\),)/,
+  (_, head, options, rest) => `${head}${options}.enableCreate !== false && ${rest}`,
+  '.enableCreate !== false && !!(',
+);
+// The autocomplete control drops fieldInput.options.clearable, so an optional relation could not be cleared in a form.
+patch('autocomplete clearable option', 'crouton-vue', '\t"enableCreate",\n\t"dataField",\n\t"skipAuth"\n]', '\t"enableCreate",\n\t"dataField",\n\t"skipAuth",\n\t"clearable"\n]');
+// The render function's first argument is the component context, whose `uischema` prop carries the options; the
+// regular expression keeps this independent of the bundle's minified variable names.
+patchRegExp(
+  'autocomplete clearable prop',
+  'crouton-vue',
+  /(return \((\w+), \w+\) => (\w+)\.value \? [^\n]*\n(?:[^\n]*\n){0,6}?\t*"enable-create": \3\.value\.enableCreate,)/,
+  (_, head, ctx) => `${head}\n\t\t\tclearable: !!${ctx}.uischema?.options?.clearable,`,
+  '.uischema?.options?.clearable,',
+);
+// Its clear button only empties the text; the form value stays until a change event, so emit one.
+patch(
+  'autocomplete clear',
+  'crouton-vue',
+  'a("update:modelValue", ""), a("clear"), g(() => s.value?.focus());',
+  'a("update:modelValue", ""), a("change", void 0), a("clear"), g(() => s.value?.focus());',
+);

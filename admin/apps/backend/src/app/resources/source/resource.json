@@ -28,7 +28,8 @@
         "author_year",
         "year_uncertain",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "title"
       ]
     },
     "findOne": true,
@@ -54,10 +55,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "author_year": {
       "label": "Author year",
@@ -69,10 +70,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -86,10 +87,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": true,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "boolean"
       }
@@ -104,10 +105,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -121,9 +122,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -134,9 +135,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
@@ -151,31 +152,32 @@
       "label": "Bulk imports",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "bulkimport",
           "foreignKey": "source_id",
           "columns": []
-        },
-        "position": 1000
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     },
     "sourceentries_by_source_id": {
       "label": "Source entries",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "sourceentries",
           "foreignKey": "source_id",
           "columns": [
@@ -192,22 +194,13 @@
               "label": "Reflex"
             }
           ]
-        },
-        "position": 1027
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
   "layout": {
     "table": {
-      "type": "table",
-      "filterFields": [
-        "author_year",
-        "title"
-      ]
+      "type": "table"
     },
     "form": {
       "type": "grid",
@@ -227,6 +220,24 @@
         },
         {
           "id": "title",
+          "colspan": 12
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "author_year",
+        "year_uncertain",
+        "title",
+        "created_at",
+        "updated_at",
+        {
+          "id": "bulkimport_by_source_id",
+          "colspan": 12
+        },
+        {
+          "id": "sourceentries_by_source_id",
           "colspan": 12
         }
       ]

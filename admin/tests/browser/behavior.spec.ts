@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures';
+import {test,expect,control} from './fixtures';
 // @ts-ignore shared JavaScript helpers
 import {copyDatabase,startServer,stopServer,request,sql} from '../helpers.mjs';
 let server:any,db:string;
@@ -21,7 +21,7 @@ test('relation search stores an integer, supports clearing, and preserves numeri
  const country=(await request(server.base,'/country','POST',{name:'Picker unique country'})).body;
  const region=(await request(server.base,'/region','POST',{name:'Picker test region'})).body;
  await page.goto(`crouton/region?id=${region.id}&event=update`);
- const input=page.getByRole('combobox',{name:'country_id',exact:true});
+ const input=control(page,'country_id');
  await input.fill('Picker unique');
  await page.getByRole('listbox').getByRole('option').filter({hasText:'Picker unique country'}).click();
  await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.locator('form')).toHaveCount(0);
@@ -37,11 +37,11 @@ test('failed unique save retains form values; cancel does not persist',async({pa
  const first=(await request(server.base,'/reflex','POST',{term:'Unique first',beginning_id:1800000000})).body;
  const second=(await request(server.base,'/reflex','POST',{term:'Unique second',beginning_id:1800000001})).body;
  await page.goto(`crouton/reflex?id=${second.id}&event=update`);
- await page.locator('form input[aria-label="beginning_id"]').fill(String(first.beginning_id));
- await page.locator('form input[aria-label="term"]').fill('Unsaved modification');
+ await control(page,'beginning_id').fill(String(first.beginning_id));
+ await control(page,'term').fill('Unsaved modification');
  const failed=page.waitForResponse(r=>r.url().endsWith(`/reflex/${second.id}`)&&r.request().method()==='PUT');
  await page.getByRole('button',{name:'Save',exact:true}).click();expect((await failed).status()).toBe(400);
- await expect(page.locator('form')).toBeVisible();await expect(page.locator('form input[aria-label="term"]')).toHaveValue('Unsaved modification');
+ await expect(page.locator('form')).toBeVisible();await expect(control(page,'term')).toHaveValue('Unsaved modification');
  await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.locator('form')).toHaveCount(0);
  expect(sql(db,'select term from reflex where id=?',[second.id])[0].term).toBe('Unique second');
 });

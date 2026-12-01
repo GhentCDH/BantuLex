@@ -48,7 +48,8 @@
         "blr_entry_id",
         "bulkimport_id",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "meaning"
       ]
     },
     "findOne": true,
@@ -74,10 +75,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "original_id": {
       "label": "Original id",
@@ -89,10 +90,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "number"
       }
@@ -107,10 +108,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "number"
       }
@@ -125,10 +126,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -143,10 +144,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -161,10 +162,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -179,10 +180,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -197,10 +198,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -215,10 +216,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -233,10 +234,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -251,10 +252,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -269,10 +270,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -287,10 +288,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -305,10 +306,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "textarea"
       }
@@ -323,10 +324,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -336,7 +337,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/variety/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -350,10 +352,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -363,7 +365,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/location/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -377,10 +380,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -390,7 +393,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/fieldwork/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -404,10 +408,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -417,7 +421,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/reconstruction/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -431,10 +436,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": true,
       "required": false,
+      "creatable": false,
+      "updatable": false,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -457,9 +462,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -470,16 +475,16 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
       "hiddenInTable": true,
       "hiddenInView": true,
       "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' \u00b7 ', x.term, x.translation), ''), '#' || x.id) FROM \"reflex\" x WHERE x.id = main.id",
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', x.term, x.translation), ''), '#' || x.id) FROM \"reflex\" x WHERE x.id = main.id",
         "type": "string"
       }
     },
@@ -487,69 +492,62 @@
       "label": "Variety",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(COALESCE(x.name_english, x.name_bantu, x.name_french, x.name_bastin) || COALESCE(' (' || x.guthrie_index || ')', ''), ''), '#' || x.id) FROM \"variety\" x WHERE x.id = main.\"variety_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "variety",
           "idKey": "variety_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(COALESCE(x.name_english, x.name_bantu, x.name_french, x.name_bastin) || COALESCE(' (' || x.guthrie_index || ')', ''), ''), '#' || x.id) FROM \"variety\" x WHERE x.id = main.\"variety_id\"",
-        "type": "string"
+        }
       }
     },
     "location_label": {
       "label": "Location",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(', ', (SELECT p.name FROM place p WHERE p.id = x.place_id), (SELECT r.name FROM region r WHERE r.id = x.region_id), (SELECT c.name FROM country c WHERE c.id = x.country_id)), ''), '#' || x.id) FROM \"location\" x WHERE x.id = main.\"location_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "location",
           "idKey": "location_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(', ', (SELECT p.name FROM place p WHERE p.id = x.place_id), (SELECT r.name FROM region r WHERE r.id = x.region_id), (SELECT c.name FROM country c WHERE c.id = x.country_id)), ''), '#' || x.id) FROM \"location\" x WHERE x.id = main.\"location_id\"",
-        "type": "string"
+        }
       }
     },
     "fieldwork_label": {
       "label": "Fieldwork",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.\"fieldwork_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "fieldwork",
           "idKey": "fieldwork_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' \u00b7 ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.\"fieldwork_id\"",
-        "type": "string"
+        }
       }
     },
     "blr_index": {
       "label": "BLR index",
       "hiddenInTable": false,
       "hiddenInView": true,
-      "fieldInput": {
-        "type": "string",
-        "position": 10
-      },
       "computed": {
         "sql": "SELECT CAST(x.blr_index AS TEXT) FROM \"reconstruction\" x WHERE x.id = main.\"blr_entry_id\"",
+        "type": "string"
+      },
+      "fieldInput": {
         "type": "string"
       }
     },
@@ -557,49 +555,48 @@
       "label": "Blr entry",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', x.blr_index, x.word, x.english), ''), '#' || x.id) FROM \"reconstruction\" x WHERE x.id = main.\"blr_entry_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "reconstruction",
           "idKey": "blr_entry_id"
-        },
-        "position": 10
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' \u00b7 ', x.blr_index, x.word, x.english), ''), '#' || x.id) FROM \"reconstruction\" x WHERE x.id = main.\"blr_entry_id\"",
-        "type": "string"
+        }
       }
     },
     "bulkimport_label": {
       "label": "Bulk import",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.label, ''), '#' || x.id) FROM \"bulkimport\" x WHERE x.id = main.\"bulkimport_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "bulkimport",
           "idKey": "bulkimport_id"
-        },
-        "position": 20
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.label, ''), '#' || x.id) FROM \"bulkimport\" x WHERE x.id = main.\"bulkimport_id\"",
-        "type": "string"
+        }
       }
     },
     "sourceentries_by_entry_id": {
       "label": "Source entries",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "sourceentries",
           "foreignKey": "entry_id",
           "columns": [
@@ -616,26 +613,13 @@
               "label": "Source"
             }
           ]
-        },
-        "position": 1026
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
   "layout": {
     "table": {
       "type": "table",
-      "filterFields": [
-        "term",
-        "translation",
-        "meaning",
-        "part_of_speech",
-        "semantic_field",
-        "scientific_name"
-      ],
       "rowActions": [
         {
           "type": "link",
@@ -721,6 +705,50 @@
         {
           "id": "blr_entry_id",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "original_id",
+        "beginning_id",
+        "term",
+        "term_morph_analysis",
+        "translation",
+        "meaning",
+        "scientific_name",
+        "semantic_field",
+        "part_of_speech",
+        "reconstruction_note",
+        {
+          "id": "variety_label",
+          "colspan": 12
+        },
+        {
+          "id": "location_label",
+          "colspan": 12
+        },
+        {
+          "id": "fieldwork_label",
+          "colspan": 12
+        },
+        {
+          "id": "blr_entry_label",
+          "colspan": 12
+        },
+        "ipa",
+        "notes_on_ipa",
+        "notes",
+        "created_at",
+        "updated_at",
+        {
+          "id": "bulkimport_label",
+          "colspan": 12
+        },
+        {
+          "id": "sourceentries_by_entry_id",
+          "colspan": 12
         }
       ]
     }

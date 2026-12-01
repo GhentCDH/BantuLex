@@ -52,10 +52,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "name": {
       "label": "Name",
@@ -67,10 +67,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": false,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "string"
       }
@@ -85,10 +85,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -98,7 +98,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/region/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -111,9 +112,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -124,9 +125,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
@@ -141,39 +142,35 @@
       "label": "Region",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"region\" x WHERE x.id = main.\"region_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "region",
           "idKey": "region_id"
-        },
-        "position": 2
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"region\" x WHERE x.id = main.\"region_id\"",
-        "type": "string"
+        }
       }
     },
     "location_by_place_id": {
       "label": "Locations",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "location",
           "foreignKey": "place_id",
           "columns": []
-        },
-        "position": 1011
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
@@ -193,6 +190,22 @@
         {
           "id": "region_id",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "name",
+        "created_at",
+        {
+          "id": "region_label",
+          "colspan": 12
+        },
+        "updated_at",
+        {
+          "id": "location_by_place_id",
+          "colspan": 12
         }
       ]
     }

@@ -25,7 +25,10 @@
         "region_id",
         "country_id",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "place.name",
+        "region.name",
+        "country.name"
       ]
     },
     "findOne": true,
@@ -44,10 +47,10 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
       "hiddenInTable": false,
-      "idField": true
+      "idField": true,
+      "creatable": false,
+      "updatable": false
     },
     "place_id": {
       "label": "Place",
@@ -59,10 +62,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -72,7 +75,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/place/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -86,10 +90,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -99,7 +103,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/region/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -113,10 +118,10 @@
       },
       "hiddenInView": true,
       "hiddenInForm": false,
-      "createable": true,
-      "updateable": true,
       "hiddenInTable": true,
       "required": false,
+      "creatable": true,
+      "updatable": true,
       "fieldInput": {
         "type": "autocomplete",
         "relationType": "manyToOne",
@@ -126,7 +131,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/country/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -139,9 +145,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "updated_at": {
       "label": "Updated at",
@@ -152,9 +158,9 @@
       },
       "hiddenInView": false,
       "hiddenInForm": true,
-      "createable": false,
-      "updateable": false,
-      "hiddenInTable": true
+      "hiddenInTable": true,
+      "creatable": false,
+      "updatable": false
     },
     "display_label": {
       "label": "Reference",
@@ -169,88 +175,83 @@
       "label": "Place",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"place\" x WHERE x.id = main.\"place_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "place",
           "idKey": "place_id"
-        },
-        "position": 1
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"place\" x WHERE x.id = main.\"place_id\"",
-        "type": "string"
+        }
       }
     },
     "region_label": {
       "label": "Region",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"region\" x WHERE x.id = main.\"region_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "region",
           "idKey": "region_id"
-        },
-        "position": 1
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"region\" x WHERE x.id = main.\"region_id\"",
-        "type": "string"
+        }
       }
     },
     "country_label": {
       "label": "Country",
       "hiddenInTable": false,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"country\" x WHERE x.id = main.\"country_id\"",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "relation-link",
-          "colspan": 12,
           "linkResource": "country",
           "idKey": "country_id"
-        },
-        "position": 1
-      },
-      "computed": {
-        "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"country\" x WHERE x.id = main.\"country_id\"",
-        "type": "string"
+        }
       }
     },
     "bulkimport_by_location_id": {
       "label": "Bulk imports",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "bulkimport",
           "foreignKey": "location_id",
           "columns": []
-        },
-        "position": 1002
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     },
     "coordinate_by_location_id": {
       "label": "Coordinates",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "coordinate",
           "foreignKey": "location_id",
           "columns": [
@@ -263,23 +264,21 @@
               "label": "Longitude"
             }
           ]
-        },
-        "position": 1004
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     },
     "reflex_by_location_id": {
       "label": "Reflexes",
       "hiddenInTable": true,
       "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT CAST(main.id AS TEXT)",
+        "type": "string"
+      },
       "fieldInput": {
         "type": "string",
         "options": {
           "format": "related-table",
-          "colspan": 12,
           "childResource": "reflex",
           "foreignKey": "location_id",
           "columns": [
@@ -296,12 +295,7 @@
               "label": "Variety"
             }
           ]
-        },
-        "position": 1021
-      },
-      "computed": {
-        "sql": "SELECT CAST(main.id AS TEXT)",
-        "type": "string"
+        }
       }
     }
   },
@@ -325,6 +319,37 @@
         {
           "id": "country_id",
           "colspan": 6
+        }
+      ]
+    },
+    "view": {
+      "items": [
+        "id",
+        "created_at",
+        {
+          "id": "place_label",
+          "colspan": 12
+        },
+        {
+          "id": "region_label",
+          "colspan": 12
+        },
+        {
+          "id": "country_label",
+          "colspan": 12
+        },
+        "updated_at",
+        {
+          "id": "bulkimport_by_location_id",
+          "colspan": 12
+        },
+        {
+          "id": "coordinate_by_location_id",
+          "colspan": 12
+        },
+        {
+          "id": "reflex_by_location_id",
+          "colspan": 12
         }
       ]
     }

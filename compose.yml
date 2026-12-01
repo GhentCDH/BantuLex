@@ -20,6 +20,9 @@ services:
     profiles: ["admin"]
     ports:
       - "127.0.0.1:4444:4444"
+    environment:
+      # Caddy proxies /admin/ and /api: trust one proxy hop for the client address (rate limit).
+      TRUST_PROXY: "1"
     volumes:
       # Must contain bantulex.db and be writable by uid 1000 (SQLite journal files).
       - ./data:/app/data

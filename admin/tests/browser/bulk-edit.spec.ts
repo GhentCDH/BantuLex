@@ -50,13 +50,17 @@ test('bulk edit shows Crouton field errors and asks before dropping unsaved rows
  await expect(page.getByLabel('Term row 1',{exact:true}).locator('..')).toHaveClass(/bulk-cell-error/);
  await expect(page.getByLabel('Term row 1',{exact:true}).locator('..')).toHaveAttribute('title','Term is wrong');
  await expect(page.getByRole('status')).toContainText('1 not saved');
- page.once('dialog',d=>d.dismiss());
+ // Each confirmation is awaited explicitly, so a handler never outlives its own dialog.
+ const keep=page.waitForEvent('dialog');
  await page.getByRole('button',{name:'Next'}).click();
+ await (await keep).dismiss();
  await expect(page.getByLabel('Term row 1',{exact:true})).toHaveValue('rejected');
  expect(row(id).term).toBe(term);
  // Search narrows the rows (after discarding the failed edit).
- page.once('dialog',d=>d.accept());
- await page.getByLabel('Search reflexes').fill(term);
+ const discard=page.waitForEvent('dialog');
+ const search=page.getByLabel('Search reflexes').fill(term);
+ await (await discard).accept();
+ await search;
  // Crouton's q searches several columns: the first row contains the text in one of them.
  await expect.poll(()=>page.evaluate(()=>[...document.querySelectorAll<HTMLInputElement>('[aria-label$=" row 1"]')].map(i=>i.value).join(' '))).toContain(term);
 });

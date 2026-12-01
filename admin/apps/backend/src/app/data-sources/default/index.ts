@@ -7,8 +7,8 @@ import { databasePath } from '../../../paths.js';
 
 if (!existsSync(databasePath)) throw new Error(`Database does not exist: ${databasePath}`);
 export const prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({url:`file:${databasePath}`,timeout:5000}) });
-await prisma.$executeRawUnsafe('PRAGMA foreign_keys = ON');
-await prisma.$executeRawUnsafe('PRAGMA recursive_triggers = OFF');
+// No top-level await here: Crouton loads this module with require() (ERR_REQUIRE_ASYNC_MODULE).
+// main.ts sets the connection PRAGMAs (foreign_keys, recursive_triggers) before the server listens.
 /** Largest page the API serves; the bulk edit grid offers up to this. */
 export const MAX_PAGE_SIZE = 500;
 /** Bounds page sizes and gives every list a stable default order. */

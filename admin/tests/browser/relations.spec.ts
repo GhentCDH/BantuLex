@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures';
+import {test,expect,control} from './fixtures';
 // @ts-ignore shared test helpers
 import {copyDatabase,startServer,stopServer,sql} from '../helpers.mjs';
 let server:any, db:string;
@@ -27,7 +27,7 @@ test('detail view links to related records and pages through linked records',asy
  await reflexes.getByRole('link',{name:'Edit',exact:true}).first().click();
  await expect(page).toHaveURL(/\/crouton\/reflex\?id=\d+&event=update$/);
  await expect(open).toHaveCount(1);
- await expect(open.locator('form [aria-label="term"]')).toBeVisible();
+ await expect(control(open,'term')).toBeVisible();
  await page.goBack();
  await expect(page).toHaveURL(new RegExp(`/crouton/fieldwork\\?id=${reflex.fieldwork_id}&event=view$`));
  await expect(open).toHaveCount(1);

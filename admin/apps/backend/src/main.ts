@@ -1,15 +1,18 @@
 import 'reflect-metadata';
 import 'dotenv/config';
 import { Module, Catch, HttpException, type ExceptionFilter, type ArgumentsHost } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { APP_GUARD, NestFactory } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import helmet from 'helmet';
 import { CroutonApiModule, DataSourceRegistry, ResourceConfigRegistry } from '@ghentcdh/crouton-api';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { BulkController } from './app/bulk/bulk.controller.js';
 import { setPrismaClient } from './app/bulk/bulk.service.js';
 import { BlrController } from './app/blr/blr.controller.js';
+import { FilterBuilderInterceptor } from './app/filter-builder.js';
 import { setPrismaClient as setBlrPrismaClient } from './app/blr/blr.service.js';
 import express from 'express';
-import { Prisma } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,16 +36,39 @@ class DatabaseErrors implements ExceptionFilter {
   }
 }
 const here=dirname(fileURLToPath(import.meta.url));
-@Module({imports:[await CroutonApiModule.forResourceDir(resolve(here,'app/resources'),resolve(here,'app/data-sources'),{baseUrl:'',prefix:'api'})],controllers:[BulkController,BlrController]})
+// Per-client request limit on the API (Crouton's scaffold default is 600/minute). The reflexes editor saves a row per
+// request, so a fill over a 500-row page is a burst of 500 PATCHes; RATE_LIMIT_PER_MINUTE overrides the default.
+const rateLimit=Number(process.env.RATE_LIMIT_PER_MINUTE) || 6000;
+@Module({
+  imports:[
+    await CroutonApiModule.forResourceDir(resolve(here,'app/resources'),resolve(here,'app/data-sources'),{baseUrl:'',prefix:'api'}),
+    ThrottlerModule.forRoot([{ttl:60_000,limit:rateLimit}]),
+  ],
+  controllers:[BulkController,BlrController],
+  providers:[{provide:APP_GUARD,useClass:ThrottlerGuard}],
+})
 class AppModule {}
 const app=await NestFactory.create<NestExpressApplication>(AppModule,{logger:['error','warn','log']});
+// Behind a reverse proxy (Caddy) TRUST_PROXY=1 makes the rate limit see the client's address, not the proxy's.
+const trustProxy=process.env.TRUST_PROXY;
+if(trustProxy) app.set('trust proxy',/^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy==='true' ? true : trustProxy);
+// Security headers. No Content-Security-Policy (MapLibre uses blob workers) and no HSTS: HTTPS and HSTS are the
+// reverse proxy's, and HSTS sent here would also bind the public site's host.
+app.use(helmet({contentSecurityPolicy:false,strictTransportSecurity:false,crossOriginResourcePolicy:{policy:'cross-origin'}}));
+// CORS is off unless CORS_ORIGINS lists other origins (comma-separated) that may call the API.
+const corsOrigins=(process.env.CORS_ORIGINS ?? '').split(',').map(o=>o.trim()).filter(Boolean);
+if(corsOrigins.length) app.enableCors({origin:corsOrigins});
 // Bulk imports post thousands of rows; the default JSON limit is 100 kB.
 app.useBodyParser('json',{limit:'25mb'});
 // The bulk API uses the same PrismaClient (and SQLite connection) as Crouton.
-const prismaClient=app.get(DataSourceRegistry,{strict:false}).resolveClient('default');
+const prismaClient=app.get(DataSourceRegistry,{strict:false}).resolveClient('default') as PrismaClient;
+// Connection settings of the default datasource (not in its module: Crouton require()s it, so no top-level await).
+await prismaClient.$executeRawUnsafe('PRAGMA foreign_keys = ON');
+await prismaClient.$executeRawUnsafe('PRAGMA recursive_triggers = OFF');
 setPrismaClient(prismaClient);
 setBlrPrismaClient(prismaClient);
 app.useGlobalFilters(new DatabaseErrors());
+app.useGlobalInterceptors(new FilterBuilderInterceptor());
 app.enableShutdownHooks();
 const configs=await app.get(ResourceConfigRegistry).getAll();
 if(configs.length!==23) throw new Error(`Expected 23 resources, loaded ${configs.length}. Inspect resource errors.`);
