@@ -229,7 +229,18 @@ function MapResults({ filters, colorBy, wordsOf, showZones }) {
     const fixed = config.categoryColors?.[column];
     const { points, legend } = useMemo(() => {
         const result = toPoints(data ?? [], column, { neutral: ["—", BLR_PENDING], theme, fixed });
-        const label = (item) => (column === "blr_label" && item.value === BLR_PENDING ? { ...item, value: t("blrPending") } : item);
+        // Say what the grey entries hold: the values beyond the palette
+        // (Pihka's categorize groups them as value null), no value ("—") and
+        // unpublished BLRs.
+        const top = theme.palette.length;
+        const label = (item) =>
+            item.value == null
+                ? { ...item, label: t("legendOther", column, item.types), title: t("legendOtherHint", column, item.types, top) }
+                : item.value === "—"
+                  ? { ...item, label: t("legendNone", column), title: t("legendNoneHint", column) }
+                  : column === "blr_label" && item.value === BLR_PENDING
+                    ? { ...item, label: t("blrPending"), title: t("blrPendingText") }
+                    : item;
         return { points: result.points, legend: result.legend?.map(label) ?? null };
     }, [data, column, theme, fixed, t.lang]);
     // Coloured by zone, each zone gets the colour of its pins.

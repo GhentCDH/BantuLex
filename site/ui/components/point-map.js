@@ -137,9 +137,9 @@ export function Legend({ legend }) {
     return h("div", { class: "map-legend" },
         h("ul", null,
             legend.map((item) =>
-                h("li", { key: item.value ?? "\u0000other" },
+                h("li", { key: item.value ?? "\u0000other", title: item.title || null },
                     h("span", { class: "swatch", style: `background:${item.color}` }),
-                    h("span", { class: "legend-label" }, item.value ?? t("other", item.types)),
+                    h("span", { class: "legend-label" }, item.label ?? item.value ?? t("other", item.types)),
                     h("span", { class: "legend-count" }, item.count.toLocaleString(t.lang))))));
 }
 
