@@ -29,3 +29,11 @@ patch(
   'order: nodeFieldIdOrder(resolveLayoutContext(layout, columns.filter((c) => !c.computed), kind), kind)',
   'order: nodeFieldIdOrder(resolveLayoutContext(layout, columns, kind), kind)',
 );
+// A resource-backed autocomplete shows "Create new" whenever the related resource can be created, ignoring
+// fieldInput.options.enableCreate: false (relations are picked here, never created from another form).
+patch(
+  'autocomplete enableCreate',
+  'crouton-vue',
+  'enableCreate: !!(i.operations.create && i.schema?.ui),',
+  'enableCreate: e.enableCreate !== false && !!(i.operations.create && i.schema?.ui),',
+);
