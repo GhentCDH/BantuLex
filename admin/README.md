@@ -37,6 +37,14 @@ The build downloads the basemap from the newest Protomaps daily build; `--build-
 
 Open http://localhost:4444/admin/. The container runs as uid 1000 (`node`), so the mounted data directory must be writable by that uid; SQLite also writes journal files next to the database. `HOST`, `PORT` and `DATABASE_PATH` can be overridden with `-e`. There is no login, so publish the port only on localhost or behind an authenticating reverse proxy. The build stage needs about 2 GB of free Docker disk.
 
+Request handling follows Crouton 0.2's security defaults (migration Step 15):
+
+- **No login.** Crouton 0.2 makes resources non-public by default only when an auth provider is configured. This admin configures none, so every resource stays open; access control is the VPN or authenticating proxy in front of it.
+- **Rate limit** (`@nestjs/throttler`): `RATE_LIMIT_PER_MINUTE` API requests per client per minute, default 6000. That is ten times Crouton's scaffold default, because the reflexes editor saves one row per request (a fill over a 500-row page is 500 requests). A bulk import is a single request.
+- **`TRUST_PROXY`**: set it behind a reverse proxy, so the rate limit keys on the client's address instead of the proxy's (Express `trust proxy`: a hop count such as `1`, `true`, or a name such as `loopback`). The repository's `compose.yml` sets `TRUST_PROXY=1` for the admin behind Caddy.
+- **Headers and CORS**: `helmet` sets security headers (no Content-Security-Policy). CORS stays off unless `CORS_ORIGINS` lists other origins (comma-separated) that call the API; the UI is served from the same origin.
+- Filters and sorts are limited to declared columns: a `?filter=` on an undeclared field returns 400, and an undeclared sort is ignored. `pageSize` is capped at 500 by the datasource adapter (Crouton's maximum is 10000).
+
 ## Database
 
 `DATABASE_PATH` (default `data/bantulex.db`) resolves relative to `admin/` (the folder containing `crouton.json`), regardless of the launch directory; in the containers that is `/app`, where the root `data/` folder is mounted. Set `DATABASE_PATH` to use a different file and `PORT` to change the backend port. The server refuses to create a missing database. The admin does not back up the database; stop the app before replacing `bantulex.db` with a copy.
@@ -79,7 +87,7 @@ The `e2e` service runs `pnpm test:e2e` with the same mounts as `dev`. It connect
 
 ## Framework compatibility
 
-Runtime dependencies use exact published Crouton API/Vue/core/generator/CLI **0.2.0-rc.8** (npm tag `rc`; `latest` points at 0.1.0). The same version is listed in `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, because pnpm refuses packages younger than its minimum release age. Modal and notification services come from `@ghentcdh/crouton-vue` (it no longer uses `@ghentcdh/ui`). `pnpm crouton migrate` also writes agent files (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.cursor/`, `.crouton/`) into `admin/`; they are gitignored.
+Runtime dependencies use exact published Crouton API/Vue/core/generator/CLI **0.2.0**. The same version is listed in `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, because pnpm refuses packages younger than its minimum release age. Modal and notification services come from `@ghentcdh/crouton-vue` (it no longer uses `@ghentcdh/ui`). `pnpm crouton migrate` also writes agent files (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.cursor/`, `.crouton/`) into `admin/`; they are gitignored.
 
 Crouton loads the datasource module (`apps/backend/src/app/data-sources/default/index.ts`) with `require()`, so it must not use top-level `await`; the SQLite PRAGMAs (`foreign_keys`, `recursive_triggers`) are set in `main.ts`.
 
