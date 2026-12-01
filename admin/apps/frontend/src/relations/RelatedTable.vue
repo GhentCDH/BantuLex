@@ -1,8 +1,6 @@
 <script setup lang="ts">
 // Read-only view of a "related-table" computed column: a paged table of the records of
 // another resource that point to this record (one-to-many), with links to view and edit them.
-// With options.idList the column's own value is a JSON array of the ids to list, for records linked
-// through another table (e.g. a variety's locations, through its reflexes).
 import { computed, ref, watch } from 'vue';
 import { useControlBinding, type ControlElement, type JsonSchema } from '@ghentcdh/crouton-vue';
 import { childPage, recordRoute, type ChildPage } from './links';
@@ -12,6 +10,8 @@ const { formValues, wrapper } = useControlBinding(props.uischema, props.schema);
 const options = computed(() => (props.uischema.options ?? {}) as Options);
 const columns = computed(() => [{ key: 'display_label', label: 'Record' }, ...(options.value.columns ?? [])]);
 const parentId = computed(() => Number((formValues as Record<string, any>)?.id));
+// With options.idList the column's own value is a JSON array of the ids to list, for records linked
+// through another table (e.g. a variety's locations, through its reflexes).
 const idList = computed(() => (props.uischema.options as { idList?: boolean } | undefined)?.idList === true);
 /** The list API filter: null until the record is loaded, '' when there is nothing to list. */
 const filter = computed(() => {
