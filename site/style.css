@@ -314,6 +314,10 @@ select:disabled, option:disabled { color: var(--muted); }
 
 .site-footer p { margin: 0; }
 .site-footer img { display: block; }
+.feedback-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-left: auto; white-space: nowrap; }
+
+.feedback-link { font-size: .8rem; color: var(--link); text-underline-offset: 2px; }
+.detail-feedback { margin: .6rem 0 0; }
 
 /* Search: query panels */
 .query-panels {

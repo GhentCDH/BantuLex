@@ -8,6 +8,7 @@ import { Facts } from "../components/facts.js";
 import { PointMap, toPoints } from "../components/point-map.js";
 import { ReflexPopup } from "../components/results.js";
 import { SoundStructureDisplay } from "../components/sound-structure.js";
+import { FeedbackLink } from "../components/feedback.js";
 
 const byIds = (column, ids) => ({ [column]: { type: "multi", selected: ids } });
 
@@ -96,7 +97,12 @@ export function ReflexView({ id }) {
             summary.ipa && h("p", { class: "ipa" }, `[${summary.ipa}]`),
             h("p", { class: "glosses" },
                 summary.meaning && h("span", null, `‘${summary.meaning}’`),
-                summary.translation && summary.translation !== summary.meaning && h("span", { class: "muted" }, `‘${summary.translation}’`))),
+                summary.translation && summary.translation !== summary.meaning && h("span", { class: "muted" }, `‘${summary.translation}’`)),
+            h("p", { class: "detail-feedback" },
+                h(FeedbackLink, {
+                    kind: "reflex",
+                    context: { id, term: summary.term, variety: summary.variety, guthrie: summary.guthrie, blr: summary.blr_index },
+                }))),
         h("div", { class: "detail-grid" },
             h("section", { class: "card" },
                 h("h2", null, t("reflexTitle")),
