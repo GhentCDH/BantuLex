@@ -8,7 +8,7 @@ import { useControlBinding, type ControlElement, type JsonSchema } from '@ghentc
 import { childPage, recordRoute, type ChildPage } from './links';
 interface Options { childResource: string; foreignKey: string; columns?: { key: string; label: string }[]; pageSize?: number; sort?: string }
 const props = defineProps<{ uischema: ControlElement; schema: JsonSchema }>();
-const { value, formValues, wrapper } = useControlBinding(props.uischema, props.schema);
+const { formValues, wrapper } = useControlBinding(props.uischema, props.schema);
 const options = computed(() => (props.uischema.options ?? {}) as Options);
 const columns = computed(() => [{ key: 'display_label', label: 'Record' }, ...(options.value.columns ?? [])]);
 const parentId = computed(() => Number((formValues as Record<string, any>)?.id));
@@ -17,7 +17,8 @@ const idList = computed(() => (props.uischema.options as { idList?: boolean } | 
 const filter = computed(() => {
   if (!idList.value) return Number.isInteger(parentId.value) ? `${options.value.foreignKey}:${parentId.value}:equals` : null;
   let ids: unknown = [];
-  try { ids = JSON.parse(String(value.value ?? '[]')); } catch { /* not a list */ }
+  const own = (formValues as Record<string, any>)?.[String(props.uischema.scope).split('/').pop() ?? ''];
+  try { ids = JSON.parse(String(own ?? '[]')); } catch { /* not a list */ }
   return Array.isArray(ids) && ids.length ? `id:${JSON.stringify(ids)}:in` : '';
 });
 const page = ref(1);
