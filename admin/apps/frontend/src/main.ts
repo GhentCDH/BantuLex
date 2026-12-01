@@ -14,6 +14,7 @@ import ReconstructionPage from './blr/ReconstructionPage.vue';
 import RelationLink from './relations/RelationLink.vue';
 import RelatedTable from './relations/RelatedTable.vue';
 import ReconstructionLinks from './relations/ReconstructionLinks.vue';
+import { returnToOrigin } from './relations/links';
 // Custom pages under /admin/crouton/<id>: Crouton has no extension point for them, so the
 // sidebar entry is added to its layout response and the route wrapper renders the page.
 // Relation links lead to another resource's record. Crouton reads ?id=&event= only when its resource view mounts,
@@ -39,6 +40,8 @@ resourceRoute.component = defineComponent({ setup() { const route = useRoute(); 
 const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes: [{ path: '/', children: [...CroutonRouter] }] });
 // getInstance() first: closeAll() fails before the first modal has created the service.
 router.beforeEach((to, from) => { if (to.params.formId !== from.params.formId) { ModalService.getInstance(); ModalService.closeAll(); } });
+// An edit opened from a detail view returns there after Save or Cancel.
+returnToOrigin(router);
 const api = axios.create({ baseURL: '/api' });
 api.interceptors.response.use((response) => {
   if (isTranslations(response.config.url)) markCroutonReady();

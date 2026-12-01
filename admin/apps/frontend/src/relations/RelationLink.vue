@@ -2,9 +2,11 @@
 // Read-only view of a `<fk>_label` computed column (options.format "relation-link"):
 // the related record's label as a link to its view, with an edit link next to it,
 // so a related record is not mistaken for a text field of this record.
+import { useRoute } from 'vue-router';
 import { computed } from 'vue';
 import { useControlBinding, type ControlElement, type JsonSchema } from '@ghentcdh/crouton-vue';
 import { recordRoute } from './links';
+const route = useRoute();
 const props = defineProps<{ uischema: ControlElement; schema: JsonSchema }>();
 const { value, formValues, wrapper } = useControlBinding(props.uischema, props.schema);
 const options = computed(() => (props.uischema.options ?? {}) as { linkResource: string; idKey: string });
@@ -18,7 +20,7 @@ const id = computed(() => (formValues as Record<string, any>)?.[options.value.id
       <span v-if="id == null" class="opacity-60 px-0.5">—</span>
       <span v-else class="inline-flex items-center gap-2 min-w-0 px-0.5">
         <router-link :to="recordRoute(options.linkResource, id, 'view')" class="text-primary no-underline hover:underline truncate" :title="`View ${wrapper.label}`">{{ value }}</router-link>
-        <router-link :to="recordRoute(options.linkResource, id, 'update')" class="text-xs opacity-70 no-underline hover:underline" :aria-label="`Edit ${wrapper.label}`">Edit</router-link>
+        <router-link :to="recordRoute(options.linkResource, id, 'update', route.fullPath)" class="text-xs opacity-70 no-underline hover:underline" :aria-label="`Edit ${wrapper.label}`">Edit</router-link>
       </span>
     </div>
   </div>
