@@ -81,8 +81,8 @@ publishes the server's database without a site deploy (see
 | `site/` | The BantuLex site. It is the web root; `build-site` adds Pihka's `core/` and `extensions/point_map/` beside it. |
 | `site/config.json` | Database URL, perspectives (`reflex_search` and `blr_reconstruction` are materialized with indexes), the engine plugin and the sound structure inventories. |
 | `site/main.js` | Composition root: opens the database with the Pihka engine and mounts the UI. |
-| `site/engine/filters.js` | Engine plugin with the BantuLex filter types (`values`, `contains`, `gloss`, `blr-structure`). All SQL lives here. |
-| `site/ui/` | Preact UI: views (`search`, `blr`, `reflex`), components (meaning search, sound structure, column filter, results, map), URL state and translations (en, nl). |
+| `site/engine/filters.js` | Engine plugin with the BantuLex filter types (`values`, `contains`, `gloss`, `blr-structure`, `source`). All SQL lives here. |
+| `site/ui/` | Preact UI: views (`search`, `blr`, `reflex`, `source`), components (meaning search, sound structure, column filter, results, map), URL state and translations (en, nl). |
 | `dist/` | The built site. Gitignored. |
 
 ### Views
@@ -95,7 +95,11 @@ publishes the server's database without a site deploy (see
 - `#/blr/<index>`: one BLR index with its reconstruction, sound structure and
   reflexes. The BLR links in the results go here.
 - `#/reflex/<id>`: one reflex with its variety, location, fieldwork, sources and
-  reconstruction.
+  reconstruction. Each source links to its source page.
+- `#/source/<id>`: one source with what `source` stores (author and year,
+  title, year uncertain), the number of reflexes it is the primary or a cited
+  source of, and those reflexes as a table or map with CSV download (filter
+  type `source` in `site/engine/filters.js`).
 
 A reflex whose reconstruction has no BLR index in the published database (see
 the redaction rules) shows "BLR pending": `reflex_search` gives it the
