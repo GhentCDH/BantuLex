@@ -63,6 +63,7 @@ Active rules:
 | Rule | Why |
 | --- | --- |
 | `UPDATE fieldwork SET data_entered_by = NULL` | Who entered the data is internal (#82). |
+| `UPDATE reconstruction SET blr_index = NULL, word = NULL, … WHERE blr_index IS NULL OR blr_index >= 10000` | BLRs from 10000 up are not public yet (#80). The row stays, so its reflexes keep the link; the site shows them as "BLR pending". |
 
 ### When it runs
 
@@ -93,6 +94,13 @@ publishes the server's database without a site deploy (see
   reflexes. The BLR links in the results go here.
 - `#/reflex/<id>`: one reflex with its variety, location, fieldwork, sources and
   reconstruction.
+
+A reflex whose reconstruction has no BLR index in the published database (see
+the redaction rules) shows "BLR pending": `reflex_search` gives it the
+`blr_index` and `blr_label` `pending`, which the table, the column filter, the
+map legend and the reflex page show as "BLR pending" without a link.
+`blr_reconstruction` leaves such reconstructions out, so the BLR table, the BLR
+pages and the sound structure never show them.
 
 The meaning search matches whole words, case-insensitive for ASCII letters. On
 the reflex level, English searches `reflex.meaning` and French searches
