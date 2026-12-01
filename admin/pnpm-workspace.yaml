@@ -9,9 +9,9 @@ allowBuilds:
   prisma: true
   '@scarf/scarf': false
 minimumReleaseAgeExclude:
-  - '@ghentcdh/create-crouton@0.2.0-rc.8'
-  - '@ghentcdh/crouton-api@0.2.0-rc.8'
-  - '@ghentcdh/crouton-cli@0.2.0-rc.8'
-  - '@ghentcdh/crouton-core@0.2.0-rc.8'
-  - '@ghentcdh/crouton-prisma@0.2.0-rc.8'
-  - '@ghentcdh/crouton-vue@0.2.0-rc.8'
+  - '@ghentcdh/create-crouton@0.2.0'
+  - '@ghentcdh/crouton-api@0.2.0'
+  - '@ghentcdh/crouton-cli@0.2.0'
+  - '@ghentcdh/crouton-core@0.2.0'
+  - '@ghentcdh/crouton-prisma@0.2.0'
+  - '@ghentcdh/crouton-vue@0.2.0'

@@ -9,14 +9,14 @@ importers:
   .:
     dependencies:
       '@ghentcdh/crouton-api':
-        specifier: 0.2.0-rc.8
-        version: 0.2.0-rc.8(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(@nestjs/swagger@11.4.7(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(reflect-metadata@0.2.2))(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(@prisma/internals@7.10.0(typescript@6.0.3))(zod@4.6.5)
+        specifier: 0.2.0
+        version: 0.2.0(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(@nestjs/swagger@11.4.7(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(reflect-metadata@0.2.2))(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(@prisma/internals@7.10.0(typescript@6.0.3))(zod@4.6.5)
       '@ghentcdh/crouton-core':
-        specifier: 0.2.0-rc.8
-        version: 0.2.0-rc.8(@jsonforms/core@3.8.0)(zod@4.6.5)
+        specifier: 0.2.0
+        version: 0.2.0(@jsonforms/core@3.8.0)(zod@4.6.5)
       '@ghentcdh/crouton-vue':
-        specifier: 0.2.0-rc.8
-        version: 0.2.0-rc.8(@floating-ui/dom@1.8.0)(@ghentcdh/crouton-core@0.2.0-rc.8(@jsonforms/core@3.8.0)(zod@4.6.5))(@jsonforms/core@3.8.0)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(axios@1.20.0(supports-color@7.2.0))(vee-validate@5.0.0-beta.1(vue@3.5.42(typescript@6.0.3)))(vue-router@5.2.0(@vue/compiler-sfc@3.5.42)(esbuild@0.27.7)(rolldown@1.1.5)(vite@8.1.0(@types/node@24.19.0)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(zod@4.6.5)
+        specifier: 0.2.0
+        version: 0.2.0(@floating-ui/dom@1.8.0)(@ghentcdh/crouton-core@0.2.0(@jsonforms/core@3.8.0)(zod@4.6.5))(@jsonforms/core@3.8.0)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(axios@1.20.0(supports-color@7.2.0))(vee-validate@5.0.0-beta.1(vue@3.5.42(typescript@6.0.3)))(vue-router@5.2.0(@vue/compiler-sfc@3.5.42)(esbuild@0.27.7)(rolldown@1.1.5)(vite@8.1.0(@types/node@24.19.0)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(zod@4.6.5)
       '@jsonforms/core':
         specifier: 3.8.0
         version: 3.8.0
@@ -97,14 +97,14 @@ importers:
         specifier: ^0.11.0
         version: 0.11.0
       '@ghentcdh/create-crouton':
-        specifier: 0.2.0-rc.8
-        version: 0.2.0-rc.8(typescript@6.0.3)
+        specifier: 0.2.0
+        version: 0.2.0(typescript@6.0.3)
       '@ghentcdh/crouton-cli':
-        specifier: 0.2.0-rc.8
-        version: 0.2.0-rc.8(typescript@6.0.3)
+        specifier: 0.2.0
+        version: 0.2.0(typescript@6.0.3)
       '@ghentcdh/crouton-prisma':
-        specifier: 0.2.0-rc.8
-        version: 0.2.0-rc.8(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod-prisma-types@3.3.11(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod@4.6.5))
+        specifier: 0.2.0
+        version: 0.2.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod-prisma-types@3.3.11(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod@4.6.5))
       '@playwright/test':
         specifier: ^1.58.0
         version: 1.63.0
@@ -585,12 +585,12 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@ghentcdh/create-crouton@0.2.0-rc.8':
-    resolution: {integrity: sha512-oeUPBEVIgRNwV82aX+QGHFtDJ9QWErld/hNqf8onx3Ga83ejE/WIqpq6BqJW0zD0uZ4o7WOVCjWwVaJh82xAjQ==}
+  '@ghentcdh/create-crouton@0.2.0':
+    resolution: {integrity: sha512-PF3PfoLZfoY8jJVxY3iOi9u8+89etps9q4jWJ0Q3wsdwEQlbAT9QggpJSKwOMKOWDag0zH6E9Af0L7OWEgzKVw==}
     hasBin: true
 
-  '@ghentcdh/crouton-api@0.2.0-rc.8':
-    resolution: {integrity: sha512-nsLsCSa23LnFUyod+n8oAXYvcU/Dtu4VytfdIluWGKlOHu+HqlxKRt5hnRL587Kk2umHdiUOd7kejLf9RItkMQ==}
+  '@ghentcdh/crouton-api@0.2.0':
+    resolution: {integrity: sha512-w36RWXoKGgtLGvpfrKPJt0WGLaTrvxGBoSWuNOVeKuMwkGe6ktT4jWCrPleoAB7W4DDTInxestic4vnU0sW+ng==}
     peerDependencies:
       '@nestjs/common': ^12.0.0
       '@nestjs/core': ^12.0.0
@@ -602,28 +602,28 @@ packages:
       '@prisma/internals':
         optional: true
 
-  '@ghentcdh/crouton-cli@0.2.0-rc.8':
-    resolution: {integrity: sha512-8flWXnm1csTwEy4l5vnty9aSupbuVy7RgJO0ftyeqsIghI/tYKNgVYR8obv/BWoJ0IfxHAwVlmwldrXBf3UQSw==}
+  '@ghentcdh/crouton-cli@0.2.0':
+    resolution: {integrity: sha512-UEpDnL25F9NvleA3oNKTLKctunKPJjx6R3gBOs1mqXFGhyDCS33Vo1ycqfV6UwyG5jNNcVe667WfNRCN7gYG/Q==}
     engines: {node: '>=20.12'}
     hasBin: true
 
-  '@ghentcdh/crouton-core@0.2.0-rc.8':
-    resolution: {integrity: sha512-aZgX31akmL8LWRjnj9EkTkYEHjSJ5ZK2GGXr5HmyY6HaDc2mMBER72cgKfBvVirYiUKPdhWe+1/dY4/qJ2UG4w==}
+  '@ghentcdh/crouton-core@0.2.0':
+    resolution: {integrity: sha512-a0ZPsdfHsh+aEB9FP5LrHU4fqUDIIrrjA7Xcp7utq5Uuk0Yf1tcbjfgCm4kx1mAA4sXOTts9vl2+qY1FECszlw==}
     peerDependencies:
       '@jsonforms/core': ^3.0.0
       zod: ^4.0.0
 
-  '@ghentcdh/crouton-prisma@0.2.0-rc.8':
-    resolution: {integrity: sha512-XMReQZscqNV2nz+ZObJdtjWIUFtHhrGp7o9T6Bdd97/k99kdK+9qemu5z615VZ8bHOBaWUuPkJWAxI69SxMGPA==}
+  '@ghentcdh/crouton-prisma@0.2.0':
+    resolution: {integrity: sha512-le6cFJ1/9Z8IpTgPj0QZlEipD8XgXds4S15DfK3y/uUBYg5Xe8Ef9tyc4h35RK4VYsiTzr3bzRyYikNy1EmBlw==}
     hasBin: true
     peerDependencies:
       prisma: '>=7.0.0'
       zod-prisma-types: '>=3.0.0'
 
-  '@ghentcdh/crouton-vue@0.2.0-rc.8':
-    resolution: {integrity: sha512-Vja4mtxSA7/u7UUMR3gujvVSq7IUnfVE5WGL0p9YDdFrs/hcHle7SK9c9Pm6FoqtWzIQ0bTvffTchsHvkeDLRQ==}
+  '@ghentcdh/crouton-vue@0.2.0':
+    resolution: {integrity: sha512-WzqiAVl1it7G/qbsKN8v0O1v+kNK6vSJGld9jUAOjtym8PjaPjWqNDVtFoLd/ngT+aJCheNurrMESXSApIRbpg==}
     peerDependencies:
-      '@ghentcdh/crouton-core': 0.2.0-rc.8
+      '@ghentcdh/crouton-core': 0.2.0
       '@jsonforms/core': '>=3.0.0'
       axios: '>=1.0.0'
       vee-validate: '>=5.0.0-beta.0'
@@ -4793,14 +4793,14 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@ghentcdh/create-crouton@0.2.0-rc.8(typescript@6.0.3)':
+  '@ghentcdh/create-crouton@0.2.0(typescript@6.0.3)':
     dependencies:
       '@prisma/internals': 7.10.0(typescript@6.0.3)
     transitivePeerDependencies:
       - magicast
       - typescript
 
-  '@ghentcdh/crouton-api@0.2.0-rc.8(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(@nestjs/swagger@11.4.7(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(reflect-metadata@0.2.2))(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(@prisma/internals@7.10.0(typescript@6.0.3))(zod@4.6.5)':
+  '@ghentcdh/crouton-api@0.2.0(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(@nestjs/swagger@11.4.7(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.6)(reflect-metadata@0.2.2))(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(@prisma/internals@7.10.0(typescript@6.0.3))(zod@4.6.5)':
     dependencies:
       '@nestjs/common': 11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
       '@nestjs/core': 11.2.6(@nestjs/common@11.2.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@11.2.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -4816,7 +4816,7 @@ snapshots:
     optionalDependencies:
       '@prisma/internals': 7.10.0(typescript@6.0.3)
 
-  '@ghentcdh/crouton-cli@0.2.0-rc.8(typescript@6.0.3)':
+  '@ghentcdh/crouton-cli@0.2.0(typescript@6.0.3)':
     dependencies:
       '@prisma/internals': 7.10.0(typescript@6.0.3)
       prisma-case-format: 2.2.1
@@ -4826,20 +4826,20 @@ snapshots:
       - supports-color
       - typescript
 
-  '@ghentcdh/crouton-core@0.2.0-rc.8(@jsonforms/core@3.8.0)(zod@4.6.5)':
+  '@ghentcdh/crouton-core@0.2.0(@jsonforms/core@3.8.0)(zod@4.6.5)':
     dependencies:
       '@jsonforms/core': 3.8.0
       zod: 4.6.5
 
-  '@ghentcdh/crouton-prisma@0.2.0-rc.8(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod-prisma-types@3.3.11(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod@4.6.5))':
+  '@ghentcdh/crouton-prisma@0.2.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod-prisma-types@3.3.11(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod@4.6.5))':
     dependencies:
       '@prisma/generator-helper': 7.10.0
       prisma: 7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       zod-prisma-types: 3.3.11(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(typescript@6.0.3))(prisma@7.10.0(@types/react@19.3.0)(better-sqlite3@12.11.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(zod@4.6.5)
 
-  '@ghentcdh/crouton-vue@0.2.0-rc.8(@floating-ui/dom@1.8.0)(@ghentcdh/crouton-core@0.2.0-rc.8(@jsonforms/core@3.8.0)(zod@4.6.5))(@jsonforms/core@3.8.0)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(axios@1.20.0(supports-color@7.2.0))(vee-validate@5.0.0-beta.1(vue@3.5.42(typescript@6.0.3)))(vue-router@5.2.0(@vue/compiler-sfc@3.5.42)(esbuild@0.27.7)(rolldown@1.1.5)(vite@8.1.0(@types/node@24.19.0)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(zod@4.6.5)':
+  '@ghentcdh/crouton-vue@0.2.0(@floating-ui/dom@1.8.0)(@ghentcdh/crouton-core@0.2.0(@jsonforms/core@3.8.0)(zod@4.6.5))(@jsonforms/core@3.8.0)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(axios@1.20.0(supports-color@7.2.0))(vee-validate@5.0.0-beta.1(vue@3.5.42(typescript@6.0.3)))(vue-router@5.2.0(@vue/compiler-sfc@3.5.42)(esbuild@0.27.7)(rolldown@1.1.5)(vite@8.1.0(@types/node@24.19.0)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(zod@4.6.5)':
     dependencies:
-      '@ghentcdh/crouton-core': 0.2.0-rc.8(@jsonforms/core@3.8.0)(zod@4.6.5)
+      '@ghentcdh/crouton-core': 0.2.0(@jsonforms/core@3.8.0)(zod@4.6.5)
       '@jsonforms/core': 3.8.0
       '@tiptap/vue-3': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(vue@3.5.42(typescript@6.0.3))
       axios: 1.20.0(supports-color@7.2.0)
