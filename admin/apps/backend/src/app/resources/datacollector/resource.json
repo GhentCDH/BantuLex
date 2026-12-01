@@ -57,7 +57,7 @@
       "updatable": false
     },
     "name": {
-      "label": "Name",
+      "label": "Data collector",
       "type": {
         "type": [
           "string",

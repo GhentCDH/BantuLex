@@ -59,7 +59,7 @@
       "updatable": false
     },
     "name": {
-      "label": "Name",
+      "label": "Region",
       "type": {
         "type": [
           "string",
