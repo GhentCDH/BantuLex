@@ -4,7 +4,7 @@ import {sql,copyDatabase,startServer,stopServer,request} from './helpers.mjs';
 // Crouton 0.2 casts filter values to the column type: integer and foreign-key filters work with `equals`.
 // The filter builder keeps the text columns it had before (apps/backend/src/app/filter-builder.ts).
 test('integer and foreign-key filters, and the filter builder columns',async()=>{
- const {dir,db}=copyDatabase();const s=await startServer(db,dir,14450);
+ const {dir,db}=copyDatabase();const s=await startServer(db,dir,14460);
  try {
   const blr=sql(db,'select blr_index from reconstruction where blr_index is not null order by blr_index limit 1')[0].blr_index;
   let r=await request(s.base,`/reconstruction?filter=blr_index:${blr}:equals`);
