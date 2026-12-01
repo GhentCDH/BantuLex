@@ -141,7 +141,7 @@ export async function undoImport(id: number) {
   return prisma().$transaction(async (tx: any) => {
     const batch = await tx.bulkimport.findUnique({ where: { id } });
     if (!batch) throw new NotFound(`No bulk import ${id}`);
-    if (batch.status === 'undone') throw new UndoConflict(`Bulk import ${id} was already undone on ${batch.undone_at}`);
+    if (batch.status === 'undone') throw new UndoConflict(`Bulk import ${id} was already undone on ${batch.undone_at} UTC`);
 
     const links = await tx.sourceentries.deleteMany({ where: { entry: { bulkimport_id: id } } });
     const reflexes = await tx.reflex.deleteMany({ where: { bulkimport_id: id } });

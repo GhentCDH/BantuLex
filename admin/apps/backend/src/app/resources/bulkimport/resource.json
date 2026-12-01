@@ -358,7 +358,7 @@
       "hiddenInTable": true,
       "hiddenInView": true,
       "computed": {
-        "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', x.label, x.created_at), ''), '#' || x.id) FROM \"bulkimport\" x WHERE x.id = main.id",
+        "sql": "SELECT COALESCE(NULLIF(x.label, ''), '#' || x.id) FROM \"bulkimport\" x WHERE x.id = main.id",
         "type": "string"
       }
     },
