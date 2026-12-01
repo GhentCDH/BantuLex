@@ -164,6 +164,8 @@ The API returns flat records; the detail (View) modal shows the relations betwee
 
 Every `relation-link` has its reverse `related-table` (checked by `tests/relations.test.mjs`). Crouton's own relation columns (`format: relation`) are not used: their labels come from a single field of the related row instead of the composite `display_label`, and a visible one-to-many relation loads all children (thousands of reflexes) with the record. The table queries the list API with `filter=<fk>:<id>:equals`.
 
+The *Edit* links of both renderers add the detail view's path as `?from=`. Crouton closes a modal after Save or Cancel by removing `id` and `event` from the query, so a route that still has `from` but no `event` goes back to that detail view (`returnToOrigin` in `relations/links.ts`), which reloads its related records. Edits opened from a list stay on the list.
+
 Crouton opens a record's modal from `?id=&event=` only when its resource view mounts, and its modals are global, so the frontend keys the resource view by resource and closes open modals when navigation changes resource; browser back and forward follow the links. Crouton 0.2 reloads every resource definition once its translations have loaded, which lost a deep link's modal when the view mounted earlier, so the pages render after the first `/_app/translations` response.
 
 ## Coordinate maps
