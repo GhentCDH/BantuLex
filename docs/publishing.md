@@ -57,12 +57,12 @@ DELETE FROM <table> [WHERE <condition>];
 
 Other statements are refused, because the check could not verify them. Set
 columns to NULL rather than dropping them, so the site's queries keep working.
-The file has no active rules yet; its commented examples show the form:
 
-```sql
--- UPDATE fieldwork SET data_entered_by = NULL;
--- DELETE FROM bulkimport;
-```
+Active rules:
+
+| Rule | Why |
+| --- | --- |
+| `UPDATE fieldwork SET data_entered_by = NULL` | Who entered the data is internal (#82). |
 
 ### When it runs
 

@@ -130,7 +130,7 @@ export function ReflexView({ id }) {
                 h("h2", null, t("fieldwork")),
                 h(Facts, {
                     row: fieldwork,
-                    fields: ["project", "collection_year", "data_collectors", "consultants", "archive", "data_entered_by"],
+                    fields: ["project", "collection_year", "data_collectors", "consultants", "archive"],
                 })),
             h("section", { class: "card" },
                 h("h2", null, t("sources")),

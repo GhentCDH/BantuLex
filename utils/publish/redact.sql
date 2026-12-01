@@ -16,7 +16,9 @@
 -- condition). Conditions are checked after all rules have run, so a rule
 -- that depends on rows a later rule deletes is only checked on the rows left.
 --
--- Examples (not active):
+-- Example of a DELETE rule (not active):
 --
--- UPDATE fieldwork SET data_entered_by = NULL;
 -- DELETE FROM bulkimport;
+
+-- Who entered the data is internal (#82).
+UPDATE fieldwork SET data_entered_by = NULL;
