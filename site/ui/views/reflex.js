@@ -104,6 +104,7 @@ export function ReflexView({ id }) {
                 h(Facts, {
                     row: reflex,
                     fields: ["term_morph_analysis", "part_of_speech", "semantic_field", "scientific_name", "notes"],
+                    showEmpty: true,
                 })),
             h("section", { class: "card blr-card" },
                 h("h2", null, t("reconstruction")),

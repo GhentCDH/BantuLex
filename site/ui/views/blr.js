@@ -50,6 +50,7 @@ export function BlrView({ index, params }) {
                     h(Facts, {
                         row: blr,
                         fields: ["word", "word_tone", "noun_class", "distribution", "proto_kk", "reliability", "contributor", "note"],
+                        showEmpty: true,
                     })))),
         // Reflexes of unpublished reconstructions share no public BLR page.
         index !== BLR_PENDING && h("section", { class: "blr-results" },
