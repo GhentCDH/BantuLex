@@ -92,6 +92,11 @@ publishes the server's database without a site deploy (see
   Guthrie zone or branch; each branch has a fixed colour, set in
   `categoryColors` in `site/config.json`; use colours of the `mapTheme`
   palette, as the clustered map groups pins by palette colour). All search state is in the URL, so every result can be shared.
+  The palette has 7 colours: the 7 most frequent values in the result get
+  one each, and the rest share a grey legend entry such as "other BLRs (8)"
+  (Pihka's `categorize()`). Rows without a value have their own grey entry
+  ("no BLR", "no zone", "no branch"). Both entries explain themselves in a
+  tooltip.
 - `#/blr/<index>`: one BLR index with its reconstruction, sound structure and
   reflexes. The BLR links in the results go here.
 - `#/reflex/<id>`: one reflex with its variety, location, fieldwork, sources and
