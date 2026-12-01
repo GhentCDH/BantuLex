@@ -21,7 +21,7 @@ Open http://127.0.0.1:5555/admin/. The API listens at http://127.0.0.1:4444/api;
 
 The production app is served at http://127.0.0.1:4444/admin/, including browser deep links; `/` redirects there. The UI base path is set by `base` in `apps/frontend/vite.config.ts` and `uiBase` in `apps/backend/src/main.ts`; the API stays at `/api`. `HOST` sets the listen address of both servers (default `127.0.0.1`; the containers use `0.0.0.0`).
 
-Normal operation edits the repository's **data/bantulex.db**. Use Create or Save to persist a form, Cancel to discard it, and the confirmation dialog to delete a record. Referenced records cannot be deleted until their links are removed.
+Normal operation edits the repository's **data/bantulex.db**. Use Create or Save to persist a form, Cancel to discard it, and the confirmation dialog to delete a record. Referenced records cannot be deleted until their links are removed; the error names the tables that still refer to the record and how many rows (e.g. "This region (id 11) is still used by 2 location records and 1 place record. Repoint or remove them first.", from SQLite's foreign key list in `apps/backend/src/app/delete-conflict.ts`).
 
 ## Docker
 
@@ -97,6 +97,7 @@ Crouton loads the datasource module (`apps/backend/src/app/data-sources/default/
 - Place computed columns at their position in `layout.table.items` (otherwise they all come after the regular columns).
 - Respect `enableCreate: false` on relation autocompletes (otherwise every one shows *Create new*).
 - Pass `clearable` to the autocomplete control and let its clear button reset the form value, so an optional relation can be cleared (optional relation fields set `fieldInput.options.clearable`).
+- Show the server's message when a delete fails (otherwise only "Error deleting data"), as create and save already do.
 
 The server logs warnings like `layout.table: column "variety_label" not found in visible table columns — skipping` at startup: Crouton builds the layouts from the regular columns first and adds the computed columns afterwards. The columns are shown.
 
