@@ -150,8 +150,11 @@ export function ReflexView({ id }) {
                               h("li", { key: entry.id },
                                   h("span", { class: "source-role" }, entry.role ?? ""),
                                   h("span", null,
-                                      entry.source?.author_year && h("strong", null, entry.source.author_year),
-                                      entry.source?.title ? ` ${entry.source.title}` : "",
+                                      entry.source
+                                          ? h("a", { href: href(`/source/${entry.source_id}`) },
+                                                entry.source.author_year && h("strong", null, entry.source.author_year),
+                                                entry.source.title ? ` ${entry.source.title}` : "")
+                                          : "",
                                       entry.pages ? `, p. ${entry.pages}` : ""))))
                     : h("p", { class: "muted" }, "—"))),
     );

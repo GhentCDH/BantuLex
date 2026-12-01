@@ -105,6 +105,12 @@ const STRINGS = {
         blrPendingText: "The reconstruction of this reflex is not published yet.",
         noBlrRow: "No reconstruction exists for this BLR index.",
         openBlr: "All reflexes of this BLR",
+        sourceTitle: "Source",
+        sourceNotFound: "There is no source with this id.",
+        reflexesOfSource: "Reflexes citing this source",
+        yearUncertainText: "The year of this source is uncertain.",
+        yes: "yes",
+        no: "no",
         feedbackHint: "Opens a form on GitHub (needs a GitHub account; what you write is public)",
         feedbackForm: {
             issue: {
@@ -214,6 +220,12 @@ const STRINGS = {
         blrPendingText: "De reconstructie van deze reflex is nog niet gepubliceerd.",
         noBlrRow: "Er bestaat geen reconstructie voor deze BLR-index.",
         openBlr: "Alle reflexen van deze BLR",
+        sourceTitle: "Bron",
+        sourceNotFound: "Er is geen bron met dit id.",
+        reflexesOfSource: "Reflexen die deze bron vermelden",
+        yearUncertainText: "Het jaar van deze bron is onzeker.",
+        yes: "ja",
+        no: "nee",
         feedbackHint: "Opent een formulier op GitHub (een GitHub-account is nodig; wat je schrijft is openbaar)",
         feedbackForm: {
             issue: {
@@ -292,6 +304,11 @@ const LABELS = {
     consultants: { en: "Consultants", nl: "Informanten" },
     archive: { en: "Archive", nl: "Archief" },
     data_collectors: { en: "Data collectors", nl: "Dataverzamelaars" },
+    author_year: { en: "Author and year", nl: "Auteur en jaar" },
+    title: { en: "Title", nl: "Titel" },
+    year_uncertain: { en: "Year uncertain", nl: "Jaar onzeker" },
+    role_primary: { en: "Primary source of", nl: "Primaire bron van" },
+    role_cited: { en: "Cited (via another source) for", nl: "Geciteerd (via een andere bron) voor" },
 };
 
 export const LangContext = createContext("en");
