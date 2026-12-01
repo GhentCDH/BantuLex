@@ -8,6 +8,7 @@
  *   { type: "contains", text: "kú" }                     column contains text
  *   { type: "gloss", text: "sheep", lang: "en", level: "reflex", target: "blr" }
  *   { type: "blr-structure", segments: { c1: ["b"], v12: ["∅"] }, target: "reflex" }
+ *   { type: "source", source: 3, role: "primary" }      reflexes citing source 3 (role optional)
  *
  * For "values" and "contains" the filter key is the column; the others
  * ignore their key. `target` is the table that is queried: "reflex" (the
@@ -85,6 +86,19 @@ export function register(api) {
             return target === "reflex"
                 ? { conditions: [blrIndexIn(`"reconstruction" WHERE ${sql}`)], params }
                 : { conditions: [hasReflexIn(`"reflex_search" WHERE ${sql}`)], params };
+        },
+    });
+
+    // Reflexes that cite a source, optionally only in one role (primary, cited).
+    api.registerFilterType("source", {
+        buildSql(_key, filter) {
+            const source = Number(filter.source);
+            if (!Number.isInteger(source)) return null;
+            const role = filter.role ? ` AND "role" = ?` : "";
+            return {
+                conditions: [`"id" IN (SELECT "entry_id" FROM "sourceentries" WHERE "source_id" = ?${role})`],
+                params: filter.role ? [source, String(filter.role)] : [source],
+            };
         },
     });
 
