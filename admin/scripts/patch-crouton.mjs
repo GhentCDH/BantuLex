@@ -93,3 +93,23 @@ patch(
   'if (allowed && root !== this.config.idField && !allowed.includes(root)) return void 0;\n    return buildSort(sort, sortDir);',
   'if (allowed && root !== this.config.idField && !allowed.includes(root)) return void 0;\n    const idField = this.config.idField ?? "id";\n    return root === idField ? buildSort(sort, sortDir) : [buildSort(sort, sortDir), { [idField]: "asc" }];',
 );
+// Enter in a filter value applies the filters, as the Apply button does, in the Filters panel and in the filter section
+// of the column header menu. Enter on a button (the field and operator dropdowns are buttons) or inside an open
+// dropdown keeps its own behaviour. The handler goes on the panel element; the apply function is the onClick of the
+// panel's "actions.apply" button.
+const applyOnEnter = (apply) =>
+  `onKeydown: (event) => { event.key === "Enter" && !event.isComposing && !event.target.closest?.("button, select, textarea, [role=combobox], [role=listbox], [popover=manual]") && (event.preventDefault(), ${apply}()); },`;
+patchRegExp(
+  'filter panel: apply on Enter',
+  'crouton-vue',
+  /("data-testid": "filter-panel",)([\s\S]{0,4000}?\{ onClick: (\w+) \}, \{\n\t*default: \w+\(\(\) => \[\w+\(\w+\(\w+\(\w+\)\("actions\.apply")/,
+  (_, panel, rest, apply) => `${panel} ${applyOnEnter(apply)}${rest}`,
+  '"data-testid": "filter-panel", onKeydown:',
+);
+patchRegExp(
+  'column menu filter: apply on Enter',
+  'crouton-vue',
+  /("data-testid": "column-menu-panel",)([\s\S]{0,8000}?\{\n\t*size: "xs",\n\t*onClick: (\w+)\n\t*\}, \{\n\t*default: \w+\(\(\) => \[\w+\(\w+\(\w+\(\w+\)\("actions\.apply")/,
+  (_, panel, rest, apply) => `${panel} ${applyOnEnter(apply)}${rest}`,
+  '"data-testid": "column-menu-panel", onKeydown:',
+);
