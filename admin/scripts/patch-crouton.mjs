@@ -66,3 +66,12 @@ patch(
   'a("update:modelValue", ""), a("clear"), g(() => s.value?.focus());',
   'a("update:modelValue", ""), a("change", void 0), a("clear"), g(() => s.value?.focus());',
 );
+// A failed delete shows only "Error deleting data", while a failed create or save shows the server's message. Use the
+// message extractor of the save handlers just above it (e.g. for the 409 that names the records still referring to it).
+patchRegExp(
+  'delete error message',
+  'crouton-vue',
+  /(\.error\(([$\w]+)\(\w+\) \?\? "Error saving data"\)[\s\S]{0,800}?\.catch\(\((\w+)\) => \(console\.error\(\3\), [$\w]+\.error\()("Error deleting data"\))/,
+  (_, head, extract, error, rest) => `${head}${extract}(${error}) ?? ${rest}`,
+  ' ?? "Error deleting data")',
+);
