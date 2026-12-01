@@ -46,7 +46,8 @@ test('a new reconstruction cannot be saved without a reflex',async({page})=>{
  await page.goto('crouton/reconstruction-form');
  await page.getByLabel('Word',{exact:true}).fill('without-reflexes');
  await page.getByRole('button',{name:'Create reconstruction'}).click();
- await expect(page.getByText('Select at least one reflex.')).toBeVisible();
+ // Shown next to the button and as a notification.
+ await expect(page.getByText('Select at least one reflex.').first()).toBeVisible();
  expect(sql(db,"select count(*) n from reconstruction where word='without-reflexes'")[0].n).toBe(0);
 });
 

@@ -1,4 +1,4 @@
-import {test as base,expect,chromium,type Browser} from '@playwright/test';
+import {test as base,expect,chromium,type Browser,type Locator,type Page} from '@playwright/test';
 import {lookup} from 'node:dns/promises';
 // No browser is installed in the dev image: the tests drive a Chrome started on the host with
 // --remote-debugging-port, over the Chrome DevTools Protocol. Playwright's page/context fixtures create
@@ -28,3 +28,6 @@ export const test=base.extend<{},{browser:Browser}>({
  },{scope:'worker'}],
 });
 export {expect};
+/** The input of a Crouton form control, by field name (Crouton 0.2 sets aria-label to the field's label). */
+export const control=(scope:Page|Locator,field:string)=>
+ scope.locator(`form [data-control-id="${field}"]`).locator('input,textarea,[contenteditable="true"]').first();
