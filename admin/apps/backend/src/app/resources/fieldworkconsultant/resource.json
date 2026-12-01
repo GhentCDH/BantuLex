@@ -19,6 +19,11 @@
   },
   "operations": {
     "findAll": {
+      "search": [
+        "consultant.name",
+        "fieldwork.project.name",
+        "fieldwork.collectionyear.value"
+      ],
       "filter": [
         "id",
         "fieldwork_id",
@@ -32,6 +37,11 @@
     "update": true,
     "patch": true,
     "delete": true
+  },
+  "lookup": {
+    "labels": [
+      "display_label"
+    ]
   },
   "columns": {
     "id": {
