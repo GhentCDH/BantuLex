@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-// Narrow corrections to the pinned Crouton 0.2.0-rc.8 distribution.
+// Narrow corrections to the pinned Crouton 0.2.0 distribution.
 // Bundle filenames are content-hashed, so each patch locates its file by the code it rewrites.
 // Every patch is idempotent and warns (instead of failing install) when its target has changed upstream.
 const dist = (pkg) => join('node_modules/@ghentcdh', pkg, 'dist');
@@ -9,6 +9,15 @@ function patch(name, pkg, from, to, applied = to) {
   const files = jsFiles(pkg).map((file) => [file, readFileSync(file, 'utf8')]);
   if (files.some(([, source]) => source.includes(applied))) return console.log(`crouton patch: ${name} (already applied)`);
   const targets = files.filter(([, source]) => source.includes(from));
+  if (!targets.length) return console.warn(`crouton patch: ${name} — target not found; check whether upstream fixed it`);
+  for (const [file, source] of targets) writeFileSync(file, source.replace(from, to));
+  console.log(`crouton patch: ${name} (${targets.length} file${targets.length > 1 ? 's' : ''})`);
+}
+/** Like patch(), for targets that contain minified names: `from` is a regular expression, `to` its replacer. */
+function patchRegExp(name, pkg, from, to, applied) {
+  const files = jsFiles(pkg).map((file) => [file, readFileSync(file, 'utf8')]);
+  if (files.some(([, source]) => source.includes(applied))) return console.log(`crouton patch: ${name} (already applied)`);
+  const targets = files.filter(([, source]) => from.test(source));
   if (!targets.length) return console.warn(`crouton patch: ${name} — target not found; check whether upstream fixed it`);
   for (const [file, source] of targets) writeFileSync(file, source.replace(from, to));
   console.log(`crouton patch: ${name} (${targets.length} file${targets.length > 1 ? 's' : ''})`);
@@ -31,19 +40,24 @@ patch(
 );
 // A resource-backed autocomplete shows "Create new" whenever the related resource can be created, ignoring
 // fieldInput.options.enableCreate: false (relations are picked here, never created from another form).
-patch(
+// The options object is the one whose `.resource` the preceding rememberValue reads.
+patchRegExp(
   'autocomplete enableCreate',
   'crouton-vue',
-  'enableCreate: !!(i.operations.create && i.schema?.ui),',
-  'enableCreate: e.enableCreate !== false && !!(i.operations.create && i.schema?.ui),',
+  /(rememberValue: \(\w+, \w+\) => \{\n[^\n]*\((\w+)\.resource, [^\n]*\n\t*\},\n\t*enableCreate: )(!!\((\w+)\.operations\.create && \4\.schema\?\.ui\),)/,
+  (_, head, options, rest) => `${head}${options}.enableCreate !== false && ${rest}`,
+  '.enableCreate !== false && !!(',
 );
 // The autocomplete control drops fieldInput.options.clearable, so an optional relation could not be cleared in a form.
 patch('autocomplete clearable option', 'crouton-vue', '\t"enableCreate",\n\t"dataField",\n\t"skipAuth"\n]', '\t"enableCreate",\n\t"dataField",\n\t"skipAuth",\n\t"clearable"\n]');
-patch(
+// The render function's first argument is the component context, whose `uischema` prop carries the options; the
+// regular expression keeps this independent of the bundle's minified variable names.
+patchRegExp(
   'autocomplete clearable prop',
   'crouton-vue',
-  '"enable-create": m.value.enableCreate,',
-  '"enable-create": m.value.enableCreate,\n\t\t\tclearable: !!M(u)?.clearable,',
+  /(return \((\w+), \w+\) => (\w+)\.value \? [^\n]*\n(?:[^\n]*\n){0,6}?\t*"enable-create": \3\.value\.enableCreate,)/,
+  (_, head, ctx) => `${head}\n\t\t\tclearable: !!${ctx}.uischema?.options?.clearable,`,
+  '.uischema?.options?.clearable,',
 );
 // Its clear button only empties the text; the form value stays until a change event, so emit one.
 patch(
