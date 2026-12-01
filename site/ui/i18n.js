@@ -77,6 +77,34 @@ const STRINGS = {
         blrPendingText: "The reconstruction of this reflex is not published yet.",
         noBlrRow: "No reconstruction exists for this BLR index.",
         openBlr: "All reflexes of this BLR",
+        feedbackHint: "Opens a form on GitHub (needs a GitHub account; what you write is public)",
+        feedbackForm: {
+            issue: {
+                link: "Report a problem",
+                title: "Problem on the BantuLex site",
+                goal: "",
+                problem: "",
+            },
+            suggestion: {
+                link: "Suggestion",
+                title: "Suggestion for BantuLex",
+                goal: "Make a suggestion.",
+                problem: "My suggestion: ",
+            },
+            reflex: {
+                link: "Suggest a correction or reconstruction",
+                title: ({ id, term }) => `Suggestion for reflex ${id}${term ? ` (${term})` : ""}`,
+                goal: ({ id }) => `Suggest a correction or reconstruction for reflex ${id}.`,
+                problem: ({ id, term, variety, guthrie, blr }) =>
+                    `Reflex ${id}: ${[term, [variety, guthrie].filter(Boolean).join(", "), blr && `BLR ${blr}`].filter(Boolean).join(" · ")}\n\nMy suggestion (correction, reconstruction or addition): `,
+            },
+            "blr-proposal": {
+                link: "Propose a BLR for this result",
+                title: "BLR proposal based on a map",
+                goal: "Propose a BLR index (or a new reconstruction) based on this map.",
+                problem: "Proposed BLR index or reconstruction: \n\nReflexes it covers: \n\nArgument: ",
+            },
+        },
         aboutText:
             "BantuLex is a lexical database of Bantu languages, published by the Ghent Centre for Digital Humanities. The whole database runs in your browser.",
     },
@@ -152,6 +180,34 @@ const STRINGS = {
         blrPendingText: "De reconstructie van deze reflex is nog niet gepubliceerd.",
         noBlrRow: "Er bestaat geen reconstructie voor deze BLR-index.",
         openBlr: "Alle reflexen van deze BLR",
+        feedbackHint: "Opent een formulier op GitHub (een GitHub-account is nodig; wat je schrijft is openbaar)",
+        feedbackForm: {
+            issue: {
+                link: "Probleem melden",
+                title: "Probleem op de BantuLex-site",
+                goal: "",
+                problem: "",
+            },
+            suggestion: {
+                link: "Suggestie",
+                title: "Suggestie voor BantuLex",
+                goal: "Een suggestie doen.",
+                problem: "Mijn suggestie: ",
+            },
+            reflex: {
+                link: "Stel een correctie of reconstructie voor",
+                title: ({ id, term }) => `Suggestie voor reflex ${id}${term ? ` (${term})` : ""}`,
+                goal: ({ id }) => `Een correctie of reconstructie voorstellen voor reflex ${id}.`,
+                problem: ({ id, term, variety, guthrie, blr }) =>
+                    `Reflex ${id}: ${[term, [variety, guthrie].filter(Boolean).join(", "), blr && `BLR ${blr}`].filter(Boolean).join(" · ")}\n\nMijn voorstel (correctie, reconstructie of aanvulling): `,
+            },
+            "blr-proposal": {
+                link: "Stel een BLR voor bij dit resultaat",
+                title: "Voorstel BLR-index op basis van een kaart",
+                goal: "Een BLR-index (of een nieuwe reconstructie) voorstellen op basis van deze kaart.",
+                problem: "Voorgestelde BLR-index of reconstructie: \n\nReflexen die eronder vallen: \n\nArgumentatie: ",
+            },
+        },
         aboutText:
             "BantuLex is een lexicale databank van Bantoetalen, gepubliceerd door het Ghent Centre for Digital Humanities. De hele databank draait in je browser.",
     },

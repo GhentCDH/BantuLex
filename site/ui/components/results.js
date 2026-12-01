@@ -16,6 +16,7 @@ import { ColumnFilter } from "./column-filter.js";
 import { useMapTheme } from "./base-map.js";
 import { PointMap, toPoints } from "./point-map.js";
 import { WordMap } from "./word-map.js";
+import { FeedbackLink } from "./feedback.js";
 
 const VIEWS = ["table", "map", "words"];
 const REFLEXES = RESULT_KINDS.reflex.table;
@@ -83,7 +84,8 @@ export function Results({ state, update, baseFilters = {}, hiddenColumns = [], o
                         type: "button",
                         "aria-pressed": state.view === name,
                         onClick: () => update({ view: name }),
-                    }, t(name))))),
+                    }, t(name)))),
+            shown !== "table" && h(FeedbackLink, { kind: "blr-proposal" })),
         view,
     );
 }

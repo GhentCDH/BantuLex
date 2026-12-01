@@ -1,6 +1,10 @@
 {
   "database": "database/bantulex.db",
   "enrichment": { "fts": false },
+  "feedback": {
+    "url": "https://github.com/GhentCDH/BantuLex/issues/new",
+    "template": "01-feedback.yml"
+  },
   "mapTheme": {
     "palette": ["#00418a", "#f14e29", "#3d5940", "#f2a90c", "#8f0b0c", "#98b5f1", "#786955"],
     "other": "#c4bfb2",

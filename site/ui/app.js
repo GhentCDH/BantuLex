@@ -7,6 +7,7 @@ import { href, match, useRoute } from "./route.js";
 import { SearchView } from "./views/search.js";
 import { BlrView } from "./views/blr.js";
 import { ReflexView } from "./views/reflex.js";
+import { FeedbackLink } from "./components/feedback.js";
 
 const LOGO = new URL("../core/assets/logo/ghentcdh_logo_blue_text_transparent_bg_square.svg", import.meta.url).href;
 
@@ -42,6 +43,9 @@ function Shell({ lang, changeLang }) {
         h("main", { class: "site-main" }, page),
         h("footer", { class: "site-footer" },
             h("p", null, t("aboutText")),
+            h("nav", { class: "feedback-links" },
+                h(FeedbackLink, { kind: "issue" }),
+                h(FeedbackLink, { kind: "suggestion" })),
             h("a", { href: "https://www.ghentcdh.ugent.be", target: "_blank", rel: "noopener noreferrer" },
                 h("img", { src: LOGO, alt: "Ghent Centre for Digital Humanities", width: 36, height: 36 }))),
     );

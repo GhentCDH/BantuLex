@@ -118,6 +118,15 @@ Pihka's `toCsv` (`core/ui/runtime/csv.js`).
 Pihka's own documentation explains the engine and the map extension: see
 `vendor/pihka/ARCHITECTURE.md` and `vendor/pihka/pihka/extensions/point_map/README.md`.
 
+### Feedback
+
+The footer of every page has "Report a problem" and "Suggestion" links, the
+reflex page a per-reflex suggestion link and the map views "Propose a BLR for
+this result". They open the feedback issue form on GitHub (`feedback` in
+`site/config.json`, `.github/ISSUE_TEMPLATE/01-feedback.yml`), prefilled
+through its field ids with the current URL as `page`. There is no backend:
+reporters need a GitHub account and the issue is public.
+
 ## First setup
 
 ```sh
