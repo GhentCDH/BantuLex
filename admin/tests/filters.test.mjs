@@ -60,6 +60,12 @@ test('reconstruction filters: BLR index ranges and relation labels',async()=>{
   assert.equal((await count('tone_structure_label:H:contains')).request.count,
    n("select count(*) n from reconstruction r join blrtonestructure t on t.id=r.tone_structure_id where concat_ws(' ',t.t11,t.t12,t.t21,t.t22,t.t3,t.t4) like '%H%'"));
   assert.equal((await request(s.base,'/reconstruction?filter=reliability_label:5:gt')).status,400);
+  // Label filters combine with sorting on a label column (its sortId, the related value).
+  r=await request(s.base,`/reconstruction?pageSize=500&sort=blrreliability.value&sortDir=desc&filter=${encodeURIComponent('consonant_structure_label:b d:equals')}`);
+  assert.equal(r.status,200,JSON.stringify(r.body));
+  assert.equal(r.body.request.count,bd);
+  const values=r.body.data.map(row=>row.reliability_label).filter(v=>v!=null&&!v.startsWith('#'));
+  assert.ok(new Set(values).size>2);assert.deepEqual(values,[...values].sort().reverse());
   // The related-record tables of the lookup resources still filter on the foreign key.
   const id=sql(db,'select reliability_id id from reconstruction where reliability_id is not null limit 1')[0].id;
   assert.equal((await count(`reliability_id:${id}:equals`)).request.count,n('select count(*) n from reconstruction where reliability_id=?',[id]));
