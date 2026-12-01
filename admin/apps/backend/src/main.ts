@@ -52,8 +52,9 @@ const app=await NestFactory.create<NestExpressApplication>(AppModule,{logger:['e
 // Behind a reverse proxy (Caddy) TRUST_PROXY=1 makes the rate limit see the client's address, not the proxy's.
 const trustProxy=process.env.TRUST_PROXY;
 if(trustProxy) app.set('trust proxy',/^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy==='true' ? true : trustProxy);
-// Security headers. The UI is served from the same origin; no Content-Security-Policy (MapLibre uses blob workers).
-app.use(helmet({contentSecurityPolicy:false,crossOriginResourcePolicy:{policy:'cross-origin'}}));
+// Security headers. No Content-Security-Policy (MapLibre uses blob workers) and no HSTS: HTTPS and HSTS are the
+// reverse proxy's, and HSTS sent here would also bind the public site's host.
+app.use(helmet({contentSecurityPolicy:false,strictTransportSecurity:false,crossOriginResourcePolicy:{policy:'cross-origin'}}));
 // CORS is off unless CORS_ORIGINS lists other origins (comma-separated) that may call the API.
 const corsOrigins=(process.env.CORS_ORIGINS ?? '').split(',').map(o=>o.trim()).filter(Boolean);
 if(corsOrigins.length) app.enableCors({origin:corsOrigins});

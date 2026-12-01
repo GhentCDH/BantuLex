@@ -42,7 +42,7 @@ Request handling follows Crouton 0.2's security defaults (migration Step 15):
 - **No login.** Crouton 0.2 makes resources non-public by default only when an auth provider is configured. This admin configures none, so every resource stays open; access control is the VPN or authenticating proxy in front of it.
 - **Rate limit** (`@nestjs/throttler`): `RATE_LIMIT_PER_MINUTE` API requests per client per minute, default 6000. That is ten times Crouton's scaffold default, because the reflexes editor saves one row per request (a fill over a 500-row page is 500 requests). A bulk import is a single request.
 - **`TRUST_PROXY`**: set it behind a reverse proxy, so the rate limit keys on the client's address instead of the proxy's (Express `trust proxy`: a hop count such as `1`, `true`, or a name such as `loopback`). The repository's `compose.yml` sets `TRUST_PROXY=1` for the admin behind Caddy.
-- **Headers and CORS**: `helmet` sets security headers (no Content-Security-Policy). CORS stays off unless `CORS_ORIGINS` lists other origins (comma-separated) that call the API; the UI is served from the same origin.
+- **Headers and CORS**: `helmet` sets security headers (no Content-Security-Policy, and no HSTS: that belongs to the HTTPS proxy). CORS stays off unless `CORS_ORIGINS` lists other origins (comma-separated) that call the API; the UI is served from the same origin.
 - Filters and sorts are limited to declared columns: a `?filter=` on an undeclared field returns 400, and an undeclared sort is ignored. `pageSize` is capped at 500 by the datasource adapter (Crouton's maximum is 10000).
 
 ## Database
