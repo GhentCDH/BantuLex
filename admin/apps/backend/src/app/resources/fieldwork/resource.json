@@ -197,6 +197,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"project\" x WHERE x.id = main.\"project_id\"",
         "type": "string"
       },
+      "sortId": "project.name",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -214,6 +215,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.value || CASE WHEN x.status <> 'known' THEN ' (' || x.status || ')' ELSE '' END, ''), '#' || x.id) FROM \"collectionyear\" x WHERE x.id = main.\"collection_year_id\"",
         "type": "string"
       },
+      "sortId": "collectionyear.value",
       "fieldInput": {
         "type": "string",
         "options": {

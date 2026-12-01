@@ -212,6 +212,7 @@
         "sql": "SELECT COALESCE(NULLIF(concat_ws(', ', (SELECT p.name FROM place p WHERE p.id = x.place_id), (SELECT r.name FROM region r WHERE r.id = x.region_id), (SELECT c.name FROM country c WHERE c.id = x.country_id)), ''), '#' || x.id) FROM \"location\" x WHERE x.id = main.\"location_id\"",
         "type": "string"
       },
+      "sortId": "location.place.name",
       "fieldInput": {
         "type": "string",
         "options": {

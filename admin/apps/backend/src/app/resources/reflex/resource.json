@@ -496,6 +496,7 @@
         "sql": "SELECT COALESCE(NULLIF(COALESCE(x.name_english, x.name_bantu, x.name_french, x.name_bastin) || COALESCE(' (' || x.guthrie_index || ')', ''), ''), '#' || x.id) FROM \"variety\" x WHERE x.id = main.\"variety_id\"",
         "type": "string"
       },
+      "sortId": "variety.name_english",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -513,6 +514,7 @@
         "sql": "SELECT COALESCE(NULLIF(concat_ws(', ', (SELECT p.name FROM place p WHERE p.id = x.place_id), (SELECT r.name FROM region r WHERE r.id = x.region_id), (SELECT c.name FROM country c WHERE c.id = x.country_id)), ''), '#' || x.id) FROM \"location\" x WHERE x.id = main.\"location_id\"",
         "type": "string"
       },
+      "sortId": "location.place.name",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -530,6 +532,7 @@
         "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.\"fieldwork_id\"",
         "type": "string"
       },
+      "sortId": "fieldwork.project.name",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -547,6 +550,7 @@
         "sql": "SELECT CAST(x.blr_index AS TEXT) FROM \"reconstruction\" x WHERE x.id = main.\"blr_entry_id\"",
         "type": "string"
       },
+      "sortId": "reconstruction.blr_index",
       "fieldInput": {
         "type": "string"
       }
@@ -559,6 +563,7 @@
         "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', x.blr_index, x.word, x.english), ''), '#' || x.id) FROM \"reconstruction\" x WHERE x.id = main.\"blr_entry_id\"",
         "type": "string"
       },
+      "sortId": "reconstruction.blr_index",
       "fieldInput": {
         "type": "string",
         "options": {

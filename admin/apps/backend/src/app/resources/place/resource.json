@@ -146,6 +146,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"region\" x WHERE x.id = main.\"region_id\"",
         "type": "string"
       },
+      "sortId": "region.name",
       "fieldInput": {
         "type": "string",
         "options": {

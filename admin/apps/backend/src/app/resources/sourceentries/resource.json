@@ -206,6 +206,7 @@
         "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', x.term, x.translation), ''), '#' || x.id) FROM \"reflex\" x WHERE x.id = main.\"entry_id\"",
         "type": "string"
       },
+      "sortId": "entry.term",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -223,6 +224,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.author_year, ''), '#' || x.id) FROM \"source\" x WHERE x.id = main.\"source_id\"",
         "type": "string"
       },
+      "sortId": "source.author_year",
       "fieldInput": {
         "type": "string",
         "options": {

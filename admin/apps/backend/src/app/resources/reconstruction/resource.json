@@ -441,6 +441,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"blrcontributor\" x WHERE x.id = main.\"contributor_id\"",
         "type": "string"
       },
+      "sortId": "blrcontributor.name",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -458,6 +459,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.value, ''), '#' || x.id) FROM \"blrreliability\" x WHERE x.id = main.\"reliability_id\"",
         "type": "string"
       },
+      "sortId": "blrreliability.value",
       "fieldInput": {
         "type": "string",
         "options": {
