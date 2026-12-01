@@ -98,7 +98,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/country/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },

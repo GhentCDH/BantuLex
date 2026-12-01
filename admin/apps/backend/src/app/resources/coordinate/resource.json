@@ -149,7 +149,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/location/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },

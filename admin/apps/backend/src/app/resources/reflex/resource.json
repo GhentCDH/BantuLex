@@ -337,7 +337,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/variety/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -364,7 +365,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/location/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -391,7 +393,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/fieldwork/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -418,7 +421,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/reconstruction/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },

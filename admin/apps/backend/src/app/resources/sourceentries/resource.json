@@ -130,7 +130,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/reflex/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -157,7 +158,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/source/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },

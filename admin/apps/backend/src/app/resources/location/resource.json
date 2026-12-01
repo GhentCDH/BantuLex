@@ -25,7 +25,10 @@
         "region_id",
         "country_id",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "place.name",
+        "region.name",
+        "country.name"
       ]
     },
     "findOne": true,
@@ -72,7 +75,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/place/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -99,7 +103,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/region/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -126,7 +131,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/country/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },

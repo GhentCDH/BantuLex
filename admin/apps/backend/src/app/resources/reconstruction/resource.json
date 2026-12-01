@@ -281,7 +281,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/blrcontributor/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -308,7 +309,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/blrreliability/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -335,7 +337,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/blrconsonantstructure/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -362,7 +365,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/blrvowelstructure/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -389,7 +393,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/blrtonestructure/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },

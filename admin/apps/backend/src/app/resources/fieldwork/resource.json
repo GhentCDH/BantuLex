@@ -30,7 +30,9 @@
         "archive",
         "data_entered_by",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "project.name",
+        "collectionyear.value"
       ]
     },
     "findOne": true,
@@ -83,7 +85,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/project/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
@@ -110,7 +113,8 @@
           "labelKey": "display_label",
           "storeValue": true,
           "resource": "/collectionyear/schemas",
-          "enableCreate": false
+          "enableCreate": false,
+          "clearable": true
         }
       }
     },
