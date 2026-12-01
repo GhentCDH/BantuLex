@@ -574,6 +574,9 @@
   "layout": {
     "table": {
       "type": "table",
+      "download": {
+        "csv": true
+      },
       "pageSizes": [
         10,
         15,
