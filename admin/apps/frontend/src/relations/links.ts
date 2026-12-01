@@ -9,10 +9,10 @@ export const recordRoute = (resource: string, id: number | string | null, event:
 
 export interface ChildPage { rows: any[]; count: number; totalPages: number }
 
-/** One page of the records of `resource` whose integer foreign key `fk` is `id`. */
-export async function childPage(resource: string, fk: string, id: number, page: number, pageSize: number, sort = 'id'): Promise<ChildPage> {
+/** One page of the records of `resource` that match `filter`, e.g. `variety_id:5:equals` or `id:[1,2]:in`. */
+export async function childPage(resource: string, filter: string, page: number, pageSize: number, sort = 'id'): Promise<ChildPage> {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize), sort, sortDir: 'asc' });
-  params.append('filter', `${fk}:${id}:equals`);
+  params.append('filter', filter);
   const { data } = await axios.get(`/api/${resource}`, { params });
   return { rows: data.data ?? [], count: data.request?.count ?? 0, totalPages: data.request?.totalPages ?? 0 };
 }

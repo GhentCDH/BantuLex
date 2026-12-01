@@ -1,31 +1,41 @@
 <script setup lang="ts">
 // Read-only view of a "related-table" computed column: a paged table of the records of
 // another resource that point to this record (one-to-many), with links to view and edit them.
+// With options.idList the column's own value is a JSON array of the ids to list, for records linked
+// through another table (e.g. a variety's locations, through its reflexes).
 import { computed, ref, watch } from 'vue';
 import { useControlBinding, type ControlElement, type JsonSchema } from '@ghentcdh/crouton-vue';
 import { childPage, recordRoute, type ChildPage } from './links';
 interface Options { childResource: string; foreignKey: string; columns?: { key: string; label: string }[]; pageSize?: number; sort?: string }
 const props = defineProps<{ uischema: ControlElement; schema: JsonSchema }>();
-const { formValues, wrapper } = useControlBinding(props.uischema, props.schema);
+const { value, formValues, wrapper } = useControlBinding(props.uischema, props.schema);
 const options = computed(() => (props.uischema.options ?? {}) as Options);
 const columns = computed(() => [{ key: 'display_label', label: 'Record' }, ...(options.value.columns ?? [])]);
 const parentId = computed(() => Number((formValues as Record<string, any>)?.id));
+const idList = computed(() => (props.uischema.options as { idList?: boolean } | undefined)?.idList === true);
+/** The list API filter: null until the record is loaded, '' when there is nothing to list. */
+const filter = computed(() => {
+  if (!idList.value) return Number.isInteger(parentId.value) ? `${options.value.foreignKey}:${parentId.value}:equals` : null;
+  let ids: unknown = [];
+  try { ids = JSON.parse(String(value.value ?? '[]')); } catch { /* not a list */ }
+  return Array.isArray(ids) && ids.length ? `id:${JSON.stringify(ids)}:in` : '';
+});
 const page = ref(1);
 const result = ref<ChildPage | null>(null);
 const error = ref('');
 let latest = 0;
 async function load() {
-  if (!Number.isInteger(parentId.value)) return;
+  if (filter.value == null) return;
   const run = ++latest;
   try {
-    const r = await childPage(options.value.childResource, options.value.foreignKey, parentId.value, page.value, options.value.pageSize ?? 10, options.value.sort);
+    const r = filter.value ? await childPage(options.value.childResource, filter.value, page.value, options.value.pageSize ?? 10, options.value.sort) : { rows: [], count: 0, totalPages: 0 };
     if (run === latest) { result.value = r; error.value = ''; }
   } catch (e) {
     if (run === latest) error.value = (e as Error).message;
   }
 }
-watch([parentId, page], load, { immediate: true });
-watch(parentId, () => { page.value = 1; });
+watch([filter, page], load, { immediate: true });
+watch(filter, () => { page.value = 1; });
 </script>
 <template>
   <section class="col-span-full min-w-0 mt-4 related-table" :data-resource="options.childResource">
