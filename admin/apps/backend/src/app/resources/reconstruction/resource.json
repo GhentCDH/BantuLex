@@ -69,7 +69,7 @@
   },
   "columns": {
     "id": {
-      "label": "Id",
+      "label": "Internal id",
       "type": {
         "type": [
           "integer"
@@ -83,7 +83,7 @@
       "updatable": false
     },
     "blr_index": {
-      "label": "Blr index",
+      "label": "BLR index",
       "type": {
         "type": [
           "integer",
@@ -574,6 +574,27 @@
   "layout": {
     "table": {
       "type": "table",
+      "defaultSort": {
+        "field": "blr_index",
+        "sortDir": "asc"
+      },
+      "items": [
+        "blr_index",
+        "word_tone",
+        "word",
+        "english",
+        "french",
+        "noun_class",
+        "distribution",
+        "proto_kk",
+        "date_of_entry",
+        "contributor_label",
+        "reliability_label",
+        "consonant_structure_label",
+        "vowel_structure_label",
+        "tone_structure_label",
+        "id"
+      ],
       "rowActions": [
         {
           "type": "link",
@@ -660,7 +681,6 @@
     },
     "view": {
       "items": [
-        "id",
         {
           "id": "reconstruction_links",
           "colspan": 12
@@ -695,6 +715,7 @@
           "id": "tone_structure_label",
           "colspan": 12
         },
+        "id",
         "created_at",
         "updated_at",
         {
