@@ -642,6 +642,8 @@ select:disabled, option:disabled { color: var(--muted); }
 
 .map-legend ul { margin: 0; padding: 0; list-style: none; }
 .map-legend li { display: flex; align-items: center; gap: .45rem; }
+.map-legend li[title] { cursor: help; }
+.map-legend li[title] .legend-label { text-decoration: underline dotted var(--muted); text-underline-offset: 2px; }
 .swatch { flex: none; width: .8rem; height: .8rem; border-radius: 50%; }
 .legend-label { flex: 1; }
 .legend-count { color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -4,6 +4,26 @@ import { useContext } from "preact/hooks";
 
 export const LANGUAGES = ["en", "nl"];
 
+// Words for the map legend, per colour column (blr_label, zone, branch).
+const OTHER_EN = { blr_label: "other BLRs", zone: "other zones", branch: "other branches" };
+const ONE_EN = { blr_label: "BLR index", zone: "Guthrie zone", branch: "branch" };
+const MANY_EN = { blr_label: "BLR indices", zone: "Guthrie zones", branch: "branches" };
+const NONE_EN = { blr_label: "no BLR", zone: "no zone", branch: "no branch" };
+const NONE_HINT_EN = {
+    blr_label: "Reflexes without a BLR index",
+    zone: "Reflexes of a variety without a Guthrie zone",
+    branch: "Reflexes of a variety without a branch",
+};
+const OTHER_NL = { blr_label: "overige BLR's", zone: "overige zones", branch: "overige takken" };
+const ONE_NL = { blr_label: "BLR-index", zone: "Guthrie-zone", branch: "tak" };
+const MANY_NL = { blr_label: "BLR-indexen", zone: "Guthrie-zones", branch: "takken" };
+const NONE_NL = { blr_label: "geen BLR", zone: "geen zone", branch: "geen tak" };
+const NONE_HINT_NL = {
+    blr_label: "Reflexen zonder BLR-index",
+    zone: "Reflexen van een variëteit zonder Guthrie-zone",
+    branch: "Reflexen van een variëteit zonder tak",
+};
+
 const STRINGS = {
     en: {
         search: "Search",
@@ -59,6 +79,14 @@ const STRINGS = {
         moreValues: (n) => `${n.toLocaleString("en")} more, refine the search`,
         sortBy: "Sort by",
         other: (types) => `other (${types} types)`,
+        // Map legend, per colour column: the grey entry that groups the values
+        // beyond the palette, and the entry for rows without a value.
+        legendOther: (column, n) => `${OTHER_EN[column] ?? "other"} (${n})`,
+        legendOtherHint: (column, n, top) =>
+            `${n} ${(n === 1 ? ONE_EN : MANY_EN)[column] ?? "values"} outside the ${top} most frequent in this result. ` +
+            `The map has ${top} colours, so all others share this grey.`,
+        legendNone: (column) => NONE_EN[column] ?? "none",
+        legendNoneHint: (column) => NONE_HINT_EN[column] ?? "",
         details: "Details",
         back: "Back to search",
         blrTitle: (index) => `BLR ${index}`,
@@ -162,6 +190,12 @@ const STRINGS = {
         moreValues: (n) => `nog ${n.toLocaleString("nl")}, verfijn de zoekterm`,
         sortBy: "Sorteer op",
         other: (types) => `overige (${types} types)`,
+        legendOther: (column, n) => `${OTHER_NL[column] ?? "overige"} (${n})`,
+        legendOtherHint: (column, n, top) =>
+            `${n} ${(n === 1 ? ONE_NL : MANY_NL)[column] ?? "waarden"} buiten de ${top} meest voorkomende in dit resultaat. ` +
+            `De kaart heeft ${top} kleuren, dus alle andere delen dit grijs.`,
+        legendNone: (column) => NONE_NL[column] ?? "geen",
+        legendNoneHint: (column) => NONE_HINT_NL[column] ?? "",
         details: "Details",
         back: "Terug naar zoeken",
         blrTitle: (index) => `BLR ${index}`,
