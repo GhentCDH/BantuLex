@@ -57,7 +57,10 @@ test('bulk import: 5000 rows in one transaction, dry run, rollback and undo',asy
   const list=await request(s.base,'/bulk/imports');
   assert.equal(list.status,200);assert.equal(list.body[0].id,id);assert.equal(list.body[0].reflexes_now,5000);
   // The batch is visible (read-only) as a Crouton resource as well.
-  assert.equal((await request(s.base,`/bulkimport/${id}`)).status,200);
+  const batch=await request(s.base,`/bulkimport/${id}`);
+  assert.equal(batch.status,200);
+  // Its reference is the label alone (the label is in local time; created_at is UTC and shown separately).
+  assert.equal(batch.body.display_label,'Test dictionary 1888');
 
   // Without a label the import is named after the date and time.
   const unnamed=await request(s.base,'/bulk/reflex?dryRun=1','POST',{...body,label:undefined,rows:rows(2)});
@@ -69,7 +72,13 @@ test('bulk import: 5000 rows in one transaction, dry run, rollback and undo',asy
   assert.deepEqual(undo.body,{id,reflexes:5000,source_links:5000,source_removed:true,variety_removed:false});
   assert.deepEqual(counts(db),{...baseline,batches:baseline.batches+1});
   assert.equal(sql(db,'select status from bulkimport where id=?',[id])[0].status,'undone');
-  assert.equal((await request(s.base,`/bulk/imports/${id}/undo`,'POST')).status,409);
+  // created_at and undone_at are both stored in UTC without a zone, so the undo is never before the import.
+  const stamps=sql(db,'select created_at,undone_at from bulkimport where id=?',[id])[0];
+  const utc=(v)=>{assert.match(v,/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);return Date.parse(v.replace(' ','T')+'Z');};
+  assert.ok(utc(stamps.undone_at)>=utc(stamps.created_at),JSON.stringify(stamps));
+  assert.ok(Math.abs(utc(stamps.undone_at)-Date.now())<5*60_000,JSON.stringify(stamps));
+  const again=await request(s.base,`/bulk/imports/${id}/undo`,'POST');
+  assert.equal(again.status,409);assert.match(JSON.stringify(again.body),/already undone on .* UTC/);
   assert.equal((await request(s.base,'/bulk/imports/999999/undo','POST')).status,404);
 
   // A new variety is created in the same transaction and removed again on undo.
