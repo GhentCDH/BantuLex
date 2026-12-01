@@ -18,6 +18,13 @@ import { SEGMENT_FIELDS } from "../engine/filters.js";
 export const PAGE_SIZE = 50;
 
 /**
+ * `blr_index` and `blr_label` of a reflex whose reconstruction is not public
+ * yet: the publish step keeps the row but removes its BLR index (see
+ * utils/publish/redact.sql). Shown as "BLR pending", never as a link.
+ */
+export const BLR_PENDING = "pending";
+
+/**
  * The result modes. Columns: `filter` picks the column filter, a value list
  * with counts or a "contains" text box (none when absent). `link` makes the
  * cell a link to a detail page.

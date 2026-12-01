@@ -22,3 +22,16 @@
 
 -- Who entered the data is internal (#82).
 UPDATE fieldwork SET data_entered_by = NULL;
+
+-- BLR indexes from 10000 up are the team's own and not public yet (#80; #81
+-- will replace the fixed limit by a per-reconstruction flag). The row stays,
+-- so its reflexes keep their link and the site shows them as "BLR pending",
+-- but everything that identifies the reconstruction is removed. The site
+-- treats a reconstruction without a BLR index as pending; the condition
+-- includes such rows, so the check still covers them after blr_index is NULL.
+UPDATE reconstruction SET
+    blr_index = NULL, word = NULL, word_tone = NULL, english = NULL, french = NULL,
+    noun_class = NULL, distribution = NULL, note = NULL, proto_kk = NULL,
+    date_of_entry = NULL, contributor_id = NULL, reliability_id = NULL,
+    consonant_structure_id = NULL, vowel_structure_id = NULL, tone_structure_id = NULL
+WHERE blr_index IS NULL OR blr_index >= 10000;

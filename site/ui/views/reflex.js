@@ -7,6 +7,7 @@ import { useQuery } from "../use-query.js";
 import { Facts } from "../components/facts.js";
 import { PointMap, toPoints } from "../components/point-map.js";
 import { ReflexPopup } from "../components/results.js";
+import { BLR_PENDING } from "../search-state.js";
 import { SoundStructureDisplay } from "../components/sound-structure.js";
 
 const byIds = (column, ids) => ({ [column]: { type: "multi", selected: ids } });
@@ -108,6 +109,8 @@ export function ReflexView({ id }) {
                 h("h2", null, t("reconstruction")),
                 !summary.blr_index
                     ? h("p", { class: "muted" }, t("noBlr"))
+                    : summary.blr_index === BLR_PENDING
+                    ? [h("p", { class: "blr-line" }, h("span", { class: "blr-chip" }, t("blrPending"))), h("p", { class: "muted" }, t("blrPendingText"))]
                     : [
                           h("p", { class: "blr-line" },
                               h("a", { class: "blr-chip", href: href(`/blr/${encodeURIComponent(summary.blr_index)}`) }, `BLR ${summary.blr_index}`),

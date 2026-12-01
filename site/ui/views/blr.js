@@ -4,7 +4,7 @@ import { useApp } from "../context.js";
 import { useT } from "../i18n.js";
 import { href, navigate } from "../route.js";
 import { useQuery } from "../use-query.js";
-import { readState, writeState } from "../search-state.js";
+import { BLR_PENDING, readState, writeState } from "../search-state.js";
 import { Results } from "../components/results.js";
 import { SoundStructureDisplay } from "../components/sound-structure.js";
 import { Facts } from "../components/facts.js";
@@ -51,7 +51,8 @@ export function BlrView({ index, params }) {
                         row: blr,
                         fields: ["word", "word_tone", "noun_class", "distribution", "proto_kk", "reliability", "contributor", "note"],
                     })))),
-        h("section", { class: "blr-results" },
+        // Reflexes of unpublished reconstructions share no public BLR page.
+        index !== BLR_PENDING && h("section", { class: "blr-results" },
             h("h2", { class: "section-title" }, t("reflexesOfBlr")),
             h(Results, {
                 state,
