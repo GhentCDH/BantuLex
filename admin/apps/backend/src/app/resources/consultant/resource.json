@@ -57,7 +57,7 @@
       "updatable": false
     },
     "name": {
-      "label": "Name",
+      "label": "Consultant",
       "type": {
         "type": [
           "string",

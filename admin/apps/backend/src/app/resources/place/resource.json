@@ -60,7 +60,7 @@
       "updatable": false
     },
     "name": {
-      "label": "Name",
+      "label": "Place",
       "type": {
         "type": [
           "string",

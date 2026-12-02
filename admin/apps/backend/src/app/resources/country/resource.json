@@ -57,7 +57,7 @@
       "updatable": false
     },
     "name": {
-      "label": "Name",
+      "label": "Country",
       "type": {
         "type": [
           "string",
