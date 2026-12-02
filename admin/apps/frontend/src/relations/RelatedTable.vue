@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // Read-only view of a "related-table" computed column: a paged table of the records of
 // another resource that point to this record (one-to-many), with links to view and edit them.
+import { useRoute } from 'vue-router';
 import { computed, ref, watch } from 'vue';
 import { useControlBinding, type ControlElement, type JsonSchema } from '@ghentcdh/crouton-vue';
 import { childPage, recordRoute, type ChildPage } from './links';
 interface Options { childResource: string; foreignKey: string; columns?: { key: string; label: string }[]; pageSize?: number; sort?: string }
+const route = useRoute();
 const props = defineProps<{ uischema: ControlElement; schema: JsonSchema }>();
 const { formValues, wrapper } = useControlBinding(props.uischema, props.schema);
 const options = computed(() => (props.uischema.options ?? {}) as Options);
@@ -53,7 +55,7 @@ watch(parentId, () => { page.value = 1; });
                   <router-link v-if="c.key === 'display_label'" :to="recordRoute(options.childResource, row.id, 'view')" class="text-primary no-underline hover:underline">{{ row.display_label ?? `#${row.id}` }}</router-link>
                   <template v-else>{{ row[c.key] }}</template>
                 </td>
-                <td class="py-1 px-3 text-right"><router-link :to="recordRoute(options.childResource, row.id, 'update')" class="text-xs opacity-70 no-underline hover:underline">Edit</router-link></td>
+                <td class="py-1 px-3 text-right"><router-link :to="recordRoute(options.childResource, row.id, 'update', route.fullPath)" class="text-xs opacity-70 no-underline hover:underline">Edit</router-link></td>
               </tr>
             </tbody>
           </table>

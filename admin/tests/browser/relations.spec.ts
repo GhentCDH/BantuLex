@@ -12,7 +12,7 @@ test('detail view links to related records and pages through linked records',asy
  const open=page.locator('dialog[open]');
  // A relation is a link to the related record, not a text value.
  const fieldwork=open.locator('.relation-link[data-resource=fieldwork]');
- await expect(fieldwork.getByRole('link',{name:'Edit Fieldwork'})).toHaveAttribute('href',new RegExp(`/crouton/fieldwork\\?id=${reflex.fieldwork_id}&event=update$`));
+ await expect(fieldwork.getByRole('link',{name:'Edit Fieldwork'})).toHaveAttribute('href',new RegExp(`/crouton/fieldwork\\?id=${reflex.fieldwork_id}&event=update&from=.*crouton.*reflex`));
  await fieldwork.getByRole('link').first().click();
  await expect(page).toHaveURL(new RegExp(`/crouton/fieldwork\\?id=${reflex.fieldwork_id}&event=view$`));
  await expect(open).toHaveCount(1);
@@ -25,7 +25,7 @@ test('detail view links to related records and pages through linked records',asy
  await expect(reflexes.getByText('Page 2 of')).toBeVisible();
  await expect(reflexes.locator('tbody tr').first()).not.toHaveText(first!);
  await reflexes.getByRole('link',{name:'Edit',exact:true}).first().click();
- await expect(page).toHaveURL(/\/crouton\/reflex\?id=\d+&event=update$/);
+ await expect(page).toHaveURL(/\/crouton\/reflex\?id=\d+&event=update&from=.*crouton.*fieldwork/);
  await expect(open).toHaveCount(1);
  await expect(control(open,'term')).toBeVisible();
  await page.goBack();
