@@ -98,6 +98,8 @@ Crouton loads the datasource module (`apps/backend/src/app/data-sources/default/
 - Respect `enableCreate: false` on relation autocompletes (otherwise every one shows *Create new*).
 - Pass `clearable` to the autocomplete control and let its clear button reset the form value, so an optional relation can be cleared (optional relation fields set `fieldInput.options.clearable`).
 - Show the server's message when a delete fails (otherwise only "Error deleting data"), as create and save already do.
+- Return to page 1 when the sort changes (a header click or the column menu), as search, filters and page size already do; otherwise the rows seemed to jump.
+- Sort ties by id, so pages of a sorted list are stable (Prisma orders only by the chosen column).
 
 The server logs warnings like `layout.table: column "variety_label" not found in visible table columns — skipping` at startup: Crouton builds the layouts from the regular columns first and adds the computed columns afterwards. The columns are shown.
 
