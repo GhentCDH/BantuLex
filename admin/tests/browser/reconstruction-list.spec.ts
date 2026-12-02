@@ -25,11 +25,11 @@ const total=(page:Page,count:number)=>expect(page.getByText(new RegExp(`of ${cou
 
 test('filters on the BLR index, relation labels and structures (#58)',async({page})=>{
  await openList(page);
- await builderFilter(page,'Blr index','>','10000');
+ await builderFilter(page,'BLR index','>','10000');
  await expect(page).toHaveURL(/filter=blr_index%3A10000%3Agt|filter=blr_index:10000:gt/);
  await total(page,n('select count(*) n from reconstruction where blr_index>10000'));
  await openList(page);
- await builderFilter(page,'Blr index','equals','1025');
+ await builderFilter(page,'BLR index','equals','1025');
  await total(page,1);
  // A structure is picked by its label from a dropdown; 'b d' covers every structure row with that label.
  await openList(page);
@@ -55,4 +55,19 @@ test('the search box finds a BLR index exactly (#56)',async({page})=>{
  await search.fill('bitter');
  await expect(page).toHaveURL(/q=bitter/);
  await expect(page.getByText(/of \d+ records/)).toBeVisible();
+});
+test('the list leads with the BLR index, sorted by it; the internal id comes last (#79)',async({page})=>{
+ const list=page.waitForRequest(r=>/\/api\/reconstruction\?/.test(r.url()));
+ await openList(page);
+ expect((await list).url()).toContain('sort=blr_index');
+ const headers=(await page.locator('thead th').allInnerTexts()).map(h=>h.trim()).filter(Boolean);
+ expect(headers[0]).toBe('BLR index');
+ expect(headers.at(-1)).toBe('Internal id');
+ expect(headers).not.toContain('Id');
+ const first=sql(db,'select blr_index from reconstruction order by blr_index limit 2');
+ const rows=page.locator('tbody tr');
+ for(const [i,row] of first.entries()) {
+  const cells=rows.nth(i).locator('td');
+  await expect(cells.first()).toHaveText(String(row.blr_index));
+ }
 });
