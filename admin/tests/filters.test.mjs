@@ -82,3 +82,38 @@ test('reconstruction filters: BLR index ranges and relation labels',async()=>{
   assert.equal(props.consonant_structure_label['x-values'].length,n(`select count(distinct ${consonant}) n from blrconsonantstructure c`));
  } finally {await stopServer(s.child);}
 });
+// #56: a whole number in the search box finds that BLR index; text searches only the visible columns.
+test('reconstruction search: a number is an exact BLR index, text skips the hidden note',async()=>{
+ const {dir,db}=copyDatabase();const s=await startServer(db,dir,14462);
+ const search=async(q,extra='')=>{
+  const r=await request(s.base,`/reconstruction?pageSize=500&q=${encodeURIComponent(q)}${extra}`);
+  assert.equal(r.status,200,JSON.stringify(r.body));
+  return r.body;
+ };
+ const searched=['word','word_tone','english','french','noun_class','distribution','proto_kk','date_of_entry'];
+ const textCount=q=>sql(db,`select count(*) n from reconstruction where ${searched.map(c=>`instr(lower(coalesce(${c},'')),lower(?))>0`).join(' or ')}`,searched.map(()=>q))[0].n;
+ try {
+  for(const blr of [1025,102,103]) assert.deepEqual((await search(String(blr))).data.map(row=>row.blr_index),[blr]);
+  assert.deepEqual((await search(' 1025 ')).data.map(row=>row.blr_index),[1025]);
+  // Not the internal id: BLR 3 has another id (see #79).
+  const {id}=sql(db,'select id from reconstruction where blr_index=3')[0];
+  assert.notEqual(id,3);
+  assert.deepEqual((await search(String(id))).data.map(row=>row.blr_index),sql(db,'select blr_index from reconstruction where blr_index=?',[id]).map(r=>r.blr_index));
+  assert.equal((await search('99999999')).request.count,0);
+  // A new reconstruction is found by its index.
+  const next=sql(db,'select max(blr_index)+1 n from reconstruction')[0].n;
+  const created=await request(s.base,'/reconstruction','POST',{blr_index:next,word:'searchtest'});
+  assert.equal(created.status,201,JSON.stringify(created.body));
+  assert.deepEqual((await search(String(next))).data.map(row=>row.id),[created.body.id]);
+  assert.equal((await search('1025','&filter=blr_index:2000:gt')).request.count,0);
+  // Text searches still work and never return 400.
+  assert.ok(textCount('bitter')>0);
+  assert.equal((await search('bitter')).request.count,textCount('bitter'));
+  for(const q of ['10a','1.5','-3','a:b:equals','%','"']) await search(q);
+  // The hidden note is not searched: a piece of note text that is in no searched column finds nothing.
+  const notes=sql(db,"select note from reconstruction where length(note)>=12 limit 200").map(r=>r.note.slice(0,12));
+  const noteOnly=notes.find(t=>textCount(t)===0);
+  assert.ok(noteOnly,'a note text that occurs in no searched column');
+  assert.equal((await search(noteOnly)).request.count,0);
+ } finally {await stopServer(s.child);}
+});
