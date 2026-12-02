@@ -21,7 +21,10 @@
     "findAll": {
       "search": [
         "description",
-        "coordinate_source"
+        "coordinate_source",
+        "location.place.name",
+        "location.region.name",
+        "location.country.name"
       ],
       "filter": [
         "id",
@@ -38,6 +41,11 @@
     "update": true,
     "patch": true,
     "delete": true
+  },
+  "lookup": {
+    "labels": [
+      "display_label"
+    ]
   },
   "columns": {
     "id": {

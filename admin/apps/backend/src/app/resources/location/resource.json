@@ -19,6 +19,11 @@
   },
   "operations": {
     "findAll": {
+      "search": [
+        "place.name",
+        "region.name",
+        "country.name"
+      ],
       "filter": [
         "id",
         "place_id",
@@ -36,6 +41,11 @@
     "update": true,
     "patch": true,
     "delete": true
+  },
+  "lookup": {
+    "labels": [
+      "display_label"
+    ]
   },
   "columns": {
     "id": {

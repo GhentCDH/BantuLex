@@ -21,7 +21,9 @@
     "findAll": {
       "search": [
         "archive",
-        "data_entered_by"
+        "data_entered_by",
+        "project.name",
+        "collectionyear.value"
       ],
       "filter": [
         "id",

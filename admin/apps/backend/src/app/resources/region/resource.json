@@ -20,7 +20,8 @@
   "operations": {
     "findAll": {
       "search": [
-        "name"
+        "name",
+        "country.name"
       ],
       "filter": [
         "id",

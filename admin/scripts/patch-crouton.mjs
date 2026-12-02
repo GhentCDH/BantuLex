@@ -116,6 +116,13 @@ patch(
   'safeSort(sort, sortDir) {\n    if (!sort) return void 0;\n',
   'safeSort(sort, sortDir) {\n    if (!sort) return void 0;\n    if ((this.config.columns ?? []).some((c) => c.sortId === sort && c.id !== sort)) return [buildSort(sort, sortDir), { [this.config.idField ?? "id"]: "asc" }];\n',
 );
+// The resource validator accepts dotted relation paths (`place.name`, `location.region.name`) in
+// operations.findAll.filter but rejects them in .search, although the search query supports them (each path becomes a
+// nested `contains`). Accept them in both. The same check is bundled in the API, the core, the CLI (`crouton
+// validate`) and the Prisma generator.
+for (const pkg of ['crouton-api', 'crouton-core', 'crouton-cli', 'crouton-prisma']) {
+  patch(`dotted search paths (${pkg})`, pkg, 'if (key === "filter" && id.includes(".")) continue;', 'if (id.includes(".")) continue;');
+}
 // Enter in a filter value applies the filters, as the Apply button does, in the Filters panel and in the filter section
 // of the column header menu. Enter on a button (the field and operator dropdowns are buttons) or inside an open
 // dropdown keeps its own behaviour. The handler goes on the panel element; the apply function is the onClick of the
