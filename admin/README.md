@@ -174,6 +174,10 @@ The *Edit* links of both renderers add the detail view's path as `?from=`. Crout
 
 Crouton opens a record's modal from `?id=&event=` only when its resource view mounts, and its modals are global, so the frontend keys the resource view by resource and closes open modals when navigation changes resource; browser back and forward follow the links. Crouton 0.2 reloads every resource definition once its translations have loaded, which lost a deep link's modal when the view mounted earlier, so the pages render after the first `/_app/translations` response.
 
+## Timestamps
+
+`created_at`, `updated_at` (SQLite `CURRENT_TIMESTAMP`) and `undone_at` (bulk API) are stored in UTC as `YYYY-MM-DD HH:MM:SS`, without a zone, and the API returns them unchanged. The admin shows them in the browser's time zone with its name, e.g. `2026-11-30 13:35:32 CET`; the tooltip gives the stored UTC value. Crouton's own date renderer would read the zone-less value as local time and print it in UTC, so `apps/frontend/src/timestamps/` registers a read-only renderer (detail views) and a cell renderer (list tables) for these columns in `main.ts`, and the reflexes import's "Previous imports" uses the same formatting. Crouton's CSV download keeps the stored UTC values.
+
 ## Coordinate maps
 
 The Coordinates page shows every valid coordinate below the table, regardless of table pagination or filters. Open a coordinate’s View action for its detail map. Pins show the ID, description, and latitude/longitude; list pins link to the detail view. Missing or out-of-range coordinates are counted but not plotted. Closing an editing overlay reloads map data; Refresh map also reloads it explicitly.

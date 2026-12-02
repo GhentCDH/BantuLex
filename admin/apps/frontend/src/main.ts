@@ -11,6 +11,9 @@ import mapConfig from './maps/config.json';
 import BulkImport from './bulk/BulkImport.vue';
 import BulkEdit from './bulk/BulkEdit.vue';
 import ReconstructionPage from './blr/ReconstructionPage.vue';
+import TimestampValue from './timestamps/TimestampValue.vue';
+import TimestampCell from './timestamps/TimestampCell.vue';
+import { TIMESTAMP_FIELDS, fieldOf } from './timestamps/time';
 import RelationLink from './relations/RelationLink.vue';
 import RelatedTable from './relations/RelatedTable.vue';
 import ReconstructionLinks from './relations/ReconstructionLinks.vue';
@@ -57,5 +60,11 @@ api.interceptors.response.use((response) => {
 });
 // Read-only renderers for the detail view, selected by a computed column's fieldInput.options.format.
 const readonlyFormats: Record<string, any> = { 'coordinate-map': CoordinateDetail, 'relation-link': RelationLink, 'related-table': RelatedTable, 'reconstruction-links': ReconstructionLinks };
-const readonlyRenderers = Object.entries(readonlyFormats).map(([format, renderer]) => ({ tester: (ui: any) => ui.options?.format === format ? 30 : -1, renderer: markRaw(renderer) }));
-createApp(App).use(CroutonPlugin(api, { readonlyRenderers })).use(router).mount('#app');
+const isTimestamp = (element: any) => TIMESTAMP_FIELDS.has(fieldOf(element) ?? '') ? 30 : -1;
+const readonlyRenderers = [
+  ...Object.entries(readonlyFormats).map(([format, renderer]) => ({ tester: (ui: any) => ui.options?.format === format ? 30 : -1, renderer: markRaw(renderer) })),
+  // Stored UTC timestamps in the browser's time zone, in the detail view and in list tables.
+  { tester: (ui: any) => ui.scope ? isTimestamp(ui) : -1, renderer: markRaw(TimestampValue) },
+];
+const cellRenderers = [{ tester: isTimestamp, renderer: markRaw(TimestampCell) }];
+createApp(App).use(CroutonPlugin(api, { readonlyRenderers, cellRenderers })).use(router).mount('#app');

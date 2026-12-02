@@ -12,6 +12,7 @@ import RecordPicker, { type PickedRecord } from './RecordPicker.vue';
 import WizardStep, { type StepStatus } from './WizardStep.vue';
 import { COLUMNS, DEFAULT_COLUMNS, MAX_ROWS, isEmptyRow, type BulkRow } from './columns';
 import { TEMPLATE_NAME, downloadTemplate, readWorkbook } from './xlsx';
+import { localTime, storedTitle } from '../timestamps/time';
 
 const DRAFT_KEY = 'bantulex-bulk-draft';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -423,9 +424,9 @@ const field = 'w-full border rounded px-2 py-1 text-sm';
         <thead><tr><th>#</th><th>Date</th><th>Label</th><th>Source</th><th>Variety</th><th>Rows</th><th>Now</th><th>Status</th><th></th></tr></thead>
         <tbody>
           <tr v-for="b in imports" :key="b.id">
-            <td>{{ b.id }}</td><td>{{ b.created_at }}</td><td>{{ b.label }}</td><td>{{ b.source ?? '—' }}</td><td>{{ b.variety ?? '—' }}</td>
+            <td>{{ b.id }}</td><td><time :title="storedTitle(b.created_at)">{{ localTime(b.created_at) }}</time></td><td>{{ b.label }}</td><td>{{ b.source ?? '—' }}</td><td>{{ b.variety ?? '—' }}</td>
             <td>{{ b.rows.toLocaleString() }}</td><td>{{ b.reflexes_now.toLocaleString() }}</td>
-            <td><span class="badge">{{ b.status }}</span><span v-if="b.undone_at" class="opacity-60"> {{ b.undone_at }}</span></td>
+            <td><span class="badge">{{ b.status }}</span><time v-if="b.undone_at" class="opacity-60" :title="storedTitle(b.undone_at)"> {{ localTime(b.undone_at) }}</time></td>
             <td><button v-if="b.status === 'saved'" class="btn btn-sm btn-error" type="button" @click="undo(b)">Undo</button></td>
           </tr>
         </tbody>
