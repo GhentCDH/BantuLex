@@ -1,12 +1,16 @@
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 // Narrow corrections to the pinned Crouton 0.2.0 distribution.
 // Bundle filenames are content-hashed, so each patch locates its file by the code it rewrites.
 // Every patch is idempotent and warns (instead of failing install) when its target has changed upstream.
 const dist = (pkg) => join('node_modules/@ghentcdh', pkg, 'dist');
-const jsFiles = (pkg) => readdirSync(dist(pkg)).filter((f) => /\.c?js$/.test(f)).map((f) => join(dist(pkg), f));
+// A dev-only package (crouton-cli, crouton-prisma) is absent after `pnpm prune --prod` in the image build: skip it.
+const jsFiles = (pkg) =>
+  existsSync(dist(pkg)) ? readdirSync(dist(pkg)).filter((f) => /\.c?js$/.test(f)).map((f) => join(dist(pkg), f)) : [];
+const skipped = (name, pkg) => console.log(`crouton patch: ${name} (skipped: @ghentcdh/${pkg} is not installed)`);
 function patch(name, pkg, from, to, applied = to) {
   const files = jsFiles(pkg).map((file) => [file, readFileSync(file, 'utf8')]);
+  if (!files.length) return skipped(name, pkg);
   if (files.some(([, source]) => source.includes(applied))) return console.log(`crouton patch: ${name} (already applied)`);
   const targets = files.filter(([, source]) => source.includes(from));
   if (!targets.length) return console.warn(`crouton patch: ${name} — target not found; check whether upstream fixed it`);
@@ -16,6 +20,7 @@ function patch(name, pkg, from, to, applied = to) {
 /** Like patch(), for targets that contain minified names: `from` is a regular expression, `to` its replacer. */
 function patchRegExp(name, pkg, from, to, applied) {
   const files = jsFiles(pkg).map((file) => [file, readFileSync(file, 'utf8')]);
+  if (!files.length) return skipped(name, pkg);
   if (files.some(([, source]) => source.includes(applied))) return console.log(`crouton patch: ${name} (already applied)`);
   const targets = files.filter(([, source]) => from.test(source));
   if (!targets.length) return console.warn(`crouton patch: ${name} — target not found; check whether upstream fixed it`);
