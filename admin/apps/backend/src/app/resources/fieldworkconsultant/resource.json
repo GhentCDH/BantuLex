@@ -143,6 +143,7 @@
         "sql": "SELECT COALESCE(NULLIF(concat_ws(' · ', (SELECT p.name FROM project p WHERE p.id = x.project_id), (SELECT y.value FROM collectionyear y WHERE y.id = x.collection_year_id), x.archive), ''), '#' || x.id) FROM \"fieldwork\" x WHERE x.id = main.\"fieldwork_id\"",
         "type": "string"
       },
+      "sortId": "fieldwork.project.name",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -160,6 +161,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"consultant\" x WHERE x.id = main.\"consultant_id\"",
         "type": "string"
       },
+      "sortId": "consultant.name",
       "fieldInput": {
         "type": "string",
         "options": {

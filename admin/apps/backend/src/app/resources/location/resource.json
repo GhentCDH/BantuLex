@@ -179,6 +179,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"place\" x WHERE x.id = main.\"place_id\"",
         "type": "string"
       },
+      "sortId": "place.name",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -196,6 +197,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"region\" x WHERE x.id = main.\"region_id\"",
         "type": "string"
       },
+      "sortId": "region.name",
       "fieldInput": {
         "type": "string",
         "options": {
@@ -213,6 +215,7 @@
         "sql": "SELECT COALESCE(NULLIF(x.name, ''), '#' || x.id) FROM \"country\" x WHERE x.id = main.\"country_id\"",
         "type": "string"
       },
+      "sortId": "country.name",
       "fieldInput": {
         "type": "string",
         "options": {

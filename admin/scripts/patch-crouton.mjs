@@ -93,6 +93,29 @@ patch(
   'if (allowed && root !== this.config.idField && !allowed.includes(root)) return void 0;\n    return buildSort(sort, sortDir);',
   'if (allowed && root !== this.config.idField && !allowed.includes(root)) return void 0;\n    const idField = this.config.idField ?? "id";\n    return root === idField ? buildSort(sort, sortDir) : [buildSort(sort, sortDir), { [idField]: "asc" }];',
 );
+// Computed (calculated) columns cannot be sorted by Prisma, but their table header offered sorting, and the server
+// silently ignored it. A computed column may declare the column-level `sortId` (a Prisma path such as `region.name`
+// or `location.place.name`): its header sends that path and the server sorts on it. Without a sortId the header is
+// not sortable. Three patches: carry sortId to the calculated column, put it (or sortable: false) on its table
+// element, and let safeSort accept a sort path that a column declares as its sortId.
+patch(
+  'computed column sortId',
+  'crouton-api',
+  '  type: c.computed?.type ?? "string",\n  ...c.fieldInput && {\n    fieldInput: c.fieldInput\n  }\n})), "toCalculatedColumns");',
+  '  type: c.computed?.type ?? "string",\n  ...c.sortId && { sortId: c.sortId },\n  ...c.fieldInput && {\n    fieldInput: c.fieldInput\n  }\n})), "toCalculatedColumns");',
+);
+patch(
+  'computed column table sort',
+  'crouton-api',
+  '  scope: `#/properties/${c.id}`,\n  options: {\n    label: c.label ?? c.id\n  }\n} : {',
+  '  scope: `#/properties/${c.id}`,\n  options: {\n    label: c.label ?? c.id,\n    ...c.sortId ? { sortId: c.sortId } : { sortable: false }\n  }\n} : {',
+);
+patch(
+  'declared sortId',
+  'crouton-api',
+  'safeSort(sort, sortDir) {\n    if (!sort) return void 0;\n',
+  'safeSort(sort, sortDir) {\n    if (!sort) return void 0;\n    if ((this.config.columns ?? []).some((c) => c.sortId === sort && c.id !== sort)) return [buildSort(sort, sortDir), { [this.config.idField ?? "id"]: "asc" }];\n',
+);
 // Enter in a filter value applies the filters, as the Apply button does, in the Filters panel and in the filter section
 // of the column header menu. Enter on a button (the field and operator dropdowns are buttons) or inside an open
 // dropdown keeps its own behaviour. The handler goes on the panel element; the apply function is the onClick of the
