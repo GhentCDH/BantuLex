@@ -337,7 +337,14 @@
   },
   "layout": {
     "table": {
-      "type": "table"
+      "type": "table",
+      "pageSizes": [
+        10,
+        15,
+        20,
+        50,
+        100
+      ]
     },
     "form": {
       "type": "grid",
