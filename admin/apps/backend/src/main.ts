@@ -10,6 +10,7 @@ import { BulkController } from './app/bulk/bulk.controller.js';
 import { setPrismaClient } from './app/bulk/bulk.service.js';
 import { BlrController } from './app/blr/blr.controller.js';
 import { FilterBuilderInterceptor } from './app/filter-builder.js';
+import { deleteTarget, findReferences, referencesMessage } from './app/delete-conflict.js';
 import { setPrismaClient as setBlrPrismaClient } from './app/blr/blr.service.js';
 import express from 'express';
 import { Prisma, type PrismaClient } from '@prisma/client';
@@ -23,9 +24,14 @@ if (!existsSync(databasePath)) throw new Error(`Database does not exist: ${datab
 
 @Catch(Prisma.PrismaClientKnownRequestError, Prisma.PrismaClientValidationError)
 class DatabaseErrors implements ExceptionFilter {
+  constructor(private readonly prisma:PrismaClient) {}
   catch(error:unknown,host:ArgumentsHost) {
     const e=error as {code?:string;message?:string};
     const response=host.switchToHttp().getResponse();
+    // A delete blocked by a foreign key: name the tables that still refer to the record, and how many rows.
+    const request=host.switchToHttp().getRequest<express.Request>();
+    const target=e.code==='P2003' ? deleteTarget(request.method,request.path) : null;
+    if(target) return this.deleteConflict(response,target.table,target.id);
     if(error instanceof HttpException) return response.status(error.getStatus()).json(error.getResponse());
     if(error instanceof Prisma.PrismaClientValidationError) return response.status(400).json({statusCode:400,message:'Invalid field value or query. Check the entered values.'});
     const mapped:Record<string,[number,string]>={P2002:[409,'A record with these unique values already exists.'],P2003:[409,'This change conflicts with a related record. Check the references or remove dependent links first.'],P2025:[404,'This record no longer exists.'],P2011:[400,'A required field is missing.']};
@@ -33,6 +39,14 @@ class DatabaseErrors implements ExceptionFilter {
     if(match) return response.status(match[0]).json({statusCode:match[0],message:match[1]});
     console.error(error);
     return response.status(500).json({statusCode:500,message:'The database operation failed. Your changes were not saved.'});
+  }
+  private async deleteConflict(response:express.Response,table:string,id:number) {
+    let message='This record is still used by other records. Repoint or remove them first.';
+    try {
+      const references=await findReferences(this.prisma,table,id);
+      if(references.length) message=referencesMessage(table,id,references);
+    } catch(lookupError) { console.error(lookupError); }
+    response.status(409).json({statusCode:409,message});
   }
 }
 const here=dirname(fileURLToPath(import.meta.url));
@@ -67,7 +81,7 @@ await prismaClient.$executeRawUnsafe('PRAGMA foreign_keys = ON');
 await prismaClient.$executeRawUnsafe('PRAGMA recursive_triggers = OFF');
 setPrismaClient(prismaClient);
 setBlrPrismaClient(prismaClient);
-app.useGlobalFilters(new DatabaseErrors());
+app.useGlobalFilters(new DatabaseErrors(prismaClient));
 app.useGlobalInterceptors(new FilterBuilderInterceptor());
 app.enableShutdownHooks();
 const configs=await app.get(ResourceConfigRegistry).getAll();
