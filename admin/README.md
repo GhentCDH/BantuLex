@@ -100,6 +100,7 @@ Crouton loads the datasource module (`apps/backend/src/app/data-sources/default/
 - Show the server's message when a delete fails (otherwise only "Error deleting data"), as create and save already do.
 - Return to page 1 when the sort changes (a header click or the column menu), as search, filters and page size already do; otherwise the rows seemed to jump.
 - Sort ties by id, so pages of a sorted list are stable (Prisma orders only by the chosen column).
+- Apply the filters with Enter in a filter value, in the *Filters* panel and in a column header menu's filter, as *Apply* does (Enter on the field and operator dropdowns still opens them).
 
 The server logs warnings like `layout.table: column "variety_label" not found in visible table columns — skipping` at startup: Crouton builds the layouts from the regular columns first and adds the computed columns afterwards. The columns are shown.
 
