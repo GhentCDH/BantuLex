@@ -289,6 +289,46 @@
         "type": "string"
       }
     },
+    "countries_label": {
+      "label": "Countries",
+      "hiddenInTable": false,
+      "hiddenInView": true,
+      "computed": {
+        "sql": "SELECT v.names FROM (SELECT d.variety_id, group_concat(d.name, '; ') AS names FROM (SELECT DISTINCT r.variety_id, c.name FROM reflex r JOIN location l ON l.id = r.location_id JOIN country c ON c.id = l.country_id ORDER BY r.variety_id, c.name) d GROUP BY d.variety_id) v WHERE v.variety_id = main.id",
+        "type": "string"
+      }
+    },
+    "location_by_reflex": {
+      "label": "Locations",
+      "hiddenInTable": true,
+      "hiddenInView": false,
+      "computed": {
+        "sql": "SELECT v.ids FROM (SELECT r.variety_id, json_group_array(DISTINCT r.location_id) AS ids FROM reflex r WHERE r.location_id IS NOT NULL GROUP BY r.variety_id) v WHERE v.variety_id = main.id",
+        "type": "string"
+      },
+      "fieldInput": {
+        "type": "string",
+        "options": {
+          "format": "related-table",
+          "childResource": "location",
+          "idList": true,
+          "columns": [
+            {
+              "key": "place_label",
+              "label": "Place"
+            },
+            {
+              "key": "region_label",
+              "label": "Region"
+            },
+            {
+              "key": "country_label",
+              "label": "Country"
+            }
+          ]
+        }
+      }
+    },
     "bulkimport_by_variety_id": {
       "label": "Bulk imports",
       "hiddenInTable": true,
@@ -414,6 +454,10 @@
         "substrate_suspect",
         "created_at",
         "updated_at",
+        {
+          "id": "location_by_reflex",
+          "colspan": 12
+        },
         {
           "id": "bulkimport_by_variety_id",
           "colspan": 12

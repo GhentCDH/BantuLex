@@ -84,10 +84,16 @@ function resolveVariety(raw: string): ResolvedVariety {
 }
 
 let varietyForm: any = null;
+// Labels are resolved against the full variety list, loaded after the first page of rows. Saving a variety
+// or searching before it has arrived would miss labels and the [#id] suffixes, so both wait for it.
+let markVarietiesLoaded!: () => void;
+const varietiesLoaded = new Promise<void>(resolve => { markVarietiesLoaded = resolve; });
 
 /** Server-side relation search; results are existing varieties only. */
 async function searchVarieties(column: string, query: string) {
-  if (column !== 'variety_label' || !varietyForm) return [];
+  if (column !== 'variety_label') return [];
+  await varietiesLoaded;
+  if (!varietyForm) return [];
   const { data } = await croutonApiCall(varietyForm, 'findAll', {}, { params: { q: query, pageSize: '20' } }) as { data: any };
   return data.data
     .map((r: any) => ({ id: r.id, label: normLabel(r.display_label ?? '') }))
@@ -187,6 +193,7 @@ function setRowError(i: number, issues: Record<string, string> | null, s?: Statu
 async function saveRow(i: number) {
   const keys = EDITABLE.filter(k => isChanged(i, k));
   if (!keys.length) return;
+  if (keys.includes('variety_label')) await varietiesLoaded;
 
   const body: Record<string, unknown> = {};
   const schemaKeys: Record<string, true> = {};
@@ -364,6 +371,7 @@ onMounted(async () => {
   } catch (e: any) {
     loadError.value = `Could not load varieties: ${e?.message ?? e}`;
   }
+  markVarietiesLoaded();
   fitGrid();
 });
 onBeforeUnmount(() => {
