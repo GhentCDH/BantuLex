@@ -21,6 +21,12 @@ test('Enter in the filter panel applies the filters and closes the panel',async(
  await open(page,'crouton/reconstruction?page=2');
  await page.getByRole('button',{name:'Filters',exact:true}).click();
  const panel=page.getByTestId('filter-panel');
+ // The first builder field is the BLR index (#58); pick the text column Word tone and `contains` (switching from a
+ // number field keeps `equals`).
+ await panel.getByRole('combobox').first().click();
+ await page.getByRole('option',{name:'Word tone',exact:true}).click();
+ await panel.getByRole('combobox').nth(1).click();
+ await page.getByRole('option',{name:'contains',exact:true}).click();
  await expect(panel.getByRole('combobox').first()).toHaveText('Word tone');
  const response=listRequest(page,'reconstruction',q=>q.getAll('filter').includes(`word_tone:${tone}:contains`));
  await panel.getByPlaceholder('Enter a value').fill(tone);

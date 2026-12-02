@@ -82,7 +82,7 @@ await prismaClient.$executeRawUnsafe('PRAGMA recursive_triggers = OFF');
 setPrismaClient(prismaClient);
 setBlrPrismaClient(prismaClient);
 app.useGlobalFilters(new DatabaseErrors(prismaClient));
-app.useGlobalInterceptors(new FilterBuilderInterceptor());
+app.useGlobalInterceptors(new FilterBuilderInterceptor(prismaClient));
 app.enableShutdownHooks();
 const configs=await app.get(ResourceConfigRegistry).getAll();
 if(configs.length!==23) throw new Error(`Expected 23 resources, loaded ${configs.length}. Inspect resource errors.`);
