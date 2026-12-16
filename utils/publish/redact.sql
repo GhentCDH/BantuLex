@@ -35,3 +35,13 @@ UPDATE reconstruction SET
     date_of_entry = NULL, contributor_id = NULL, reliability_id = NULL,
     consonant_structure_id = NULL, vowel_structure_id = NULL, tone_structure_id = NULL
 WHERE blr_index IS NULL OR blr_index >= 10000;
+
+-- Unresolved and mixed BLR references also occur outside reconstruction.
+-- Suppress the whole reconstruction note when it contains a pending index.
+-- In general notes only suppress a bare number, preserving citations and DOIs.
+UPDATE reflex SET reconstruction_note = NULL
+WHERE reconstruction_note GLOB '*[1-9][0-9][0-9][0-9][0-9]*';
+
+UPDATE reflex SET notes = NULL
+WHERE trim(notes) GLOB '[1-9][0-9][0-9][0-9][0-9]*'
+  AND trim(notes) NOT GLOB '*[^0-9]*';

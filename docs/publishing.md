@@ -64,6 +64,8 @@ Active rules:
 | --- | --- |
 | `UPDATE fieldwork SET data_entered_by = NULL` | Who entered the data is internal (#82). |
 | `UPDATE reconstruction SET blr_index = NULL, word = NULL, … WHERE blr_index IS NULL OR blr_index >= 10000` | BLRs from 10000 up are not public yet (#80). The row stays, so its reflexes keep the link; the site shows them as "BLR pending". |
+| Clear reflex reconstruction notes containing a number of at least five digits | Pending BLR indices also occur in unlinked and mixed references. |
+| Clear reflex notes consisting only of a number of at least five digits | Suppress bare pending indices while retaining bibliographic links. |
 
 ### When it runs
 
