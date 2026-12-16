@@ -25,7 +25,7 @@ test('lists search on the related names they show',async()=>{
   await expectSearch('location',place,location);
   await expectSearch('coordinate',region,`select x.id from coordinate x left join location l on l.id=x.location_id left join place p on p.id=l.place_id
    left join region r on r.id=l.region_id left join country c on c.id=l.country_id
-   where x.description like ? or x.coordinate_source like ? or p.name like ? or r.name like ? or c.name like ?`);
+   where x.description like ? or x.coordinate_source like ? or x.enrichment_note like ? or p.name like ? or r.name like ? or c.name like ?`);
   const place2=`select p.id from place p left join region r on r.id=p.region_id left join country c on c.id=r.country_id where p.name like ? or r.name like ? or c.name like ?`;
   await expectSearch('place',region,place2);
   await expectSearch('place',country,place2);

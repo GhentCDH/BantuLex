@@ -83,6 +83,7 @@ model coordinate {
   description       String?
   coordinate_source String?
   location_id       Int?
+  enrichment_note   String?
   location          location? @relation(fields: [location_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 

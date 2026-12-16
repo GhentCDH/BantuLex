@@ -95,6 +95,7 @@ class Coordinate(Table, table=True):
     coordinate_source: str | None = _text(default=None)  # 'Source of coordinates'
 
     location_id: int | None = Field(default=None, foreign_key="location.id")
+    enrichment_note: str | None = _text(default=None)
     location: Optional["Location"] = Relationship(back_populates="coordinates")
 
 

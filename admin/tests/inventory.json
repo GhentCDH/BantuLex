@@ -450,6 +450,12 @@
         "type": "INTEGER",
         "required": false,
         "pk": 0
+      },
+      {
+        "name": "enrichment_note",
+        "type": "TEXT",
+        "required": false,
+        "pk": 0
       }
     ],
     "foreignKeys": {

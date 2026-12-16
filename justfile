@@ -41,6 +41,17 @@ generate-diagram:
 import file="bantulex.xlsx":
     docker compose run -e EXCEL_FILE="{{file}}" -w /app/utils/importer --rm utils uv run importer
 
+# Gecontroleerde import in een nieuwe map. Zie docs/reviewed-import.md.
+import-reviewed file review="geonames/changes.json":
+    #!/bin/sh
+    set -eu
+    output=$(mktemp -d data/import-reviewed.XXXXXX)
+    echo "Output: $output"
+    docker compose run --rm -w /app/utils/importer \
+        -e DATA_ROOT="/$output" -e DB_PATH="/$output/bantulex.db" \
+        -e EXCEL_FILE="/data/{{file}}" -e BLR_FILE=/data/BLR_export.xlsx \
+        -e IMPORT_REVIEW="/data/{{review}}" utils uv run importer
+
 # Bestaande data/bantulex.db bijwerken naar model.py zonder herimport (behoudt admin-bewerkingen)
 migrate-db:
     docker compose run --rm --no-deps -w /app/utils/importer utils uv run migrate-db

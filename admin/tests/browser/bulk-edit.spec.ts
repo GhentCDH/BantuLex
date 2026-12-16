@@ -225,7 +225,17 @@ test('bulk edit saves a variety by exact label and rejects unknown labels',async
  expect(sql(db,'select count(*) n from variety')[0].n).toBe(count);
 });
 
+// IDs are reassigned on a fresh workbook import. Check the fixture still
+// exercises ambiguous labels before selecting a specific record.
+function varietyId(name:string,index:string,expectedCount:number):number {
+ const matches=sql(db,'select id from variety where name_english=? and guthrie_index=? order by id',[name,index]);
+ expect(matches, `fixture: ${name} (${index})`).toHaveLength(expectedCount);
+ return matches[0].id;
+}
+
 test('bulk edit disambiguates duplicate variety labels and ignores extra spaces',async({page})=>{
+ const tetela=varietyId('Tetela','C71',2);
+ const otetela=varietyId('Otetela','C71',1);
  await page.goto('crouton/bulk-edit');
  const id=sql(db,'select id from reflex order by id limit 1')[0].id;
  const cell=page.getByLabel('Variety row 1',{exact:true});
@@ -237,28 +247,29 @@ test('bulk edit disambiguates duplicate variety labels and ignores extra spaces'
  await expect(page.locator('.bulk-cell-error').first()).toHaveAttribute('title',/matches 2 varieties/);
 
  // The autocomplete offers an id suffix; picking it links the exact variety.
- await cell.fill('Tetela (C71) [#21]');
+ await cell.fill(`Tetela (C71) [#${tetela}]`);
  await page.getByLabel('Term row 2',{exact:true}).click();
- await expect.poll(()=>row(id).variety_id).toBe(21);
+ await expect.poll(()=>row(id).variety_id).toBe(tetela);
  await expect(cell).toHaveValue('Tetela (C71)');
 
  // Again, but typing a single label with extra spaces is normalised.
  await cell.fill('  Otetela   (C71) ');
  await page.getByLabel('Term row 2',{exact:true}).click();
- await expect.poll(()=>row(id).variety_id).toBe(823);
+ await expect.poll(()=>row(id).variety_id).toBe(otetela);
  await expect(cell).toHaveValue('Otetela (C71)');
 });
 
 test('bulk edit searches varieties on the server and picks a duplicate',async({page})=>{
+ const tege=varietyId('Tege','B71b',2);
  await page.goto('crouton/bulk-edit');
  const id=sql(db,'select id from reflex order by id limit 1')[0].id;
  const cell=page.getByLabel('Variety row 1',{exact:true});
  await cell.fill('Tege');
  const menu=page.locator('.bulk-relation-option');
- await expect(menu.filter({hasText:'Tege (B71b) [#16]'})).toBeVisible();
- await menu.filter({hasText:'[#16]'}).click();
+ await expect(menu.filter({hasText:`Tege (B71b) [#${tege}]`})).toBeVisible();
+ await menu.filter({hasText:`[#${tege}]`}).click();
  await page.getByLabel('Term row 2',{exact:true}).click();
- await expect.poll(()=>row(id).variety_id).toBe(16);
+ await expect.poll(()=>row(id).variety_id).toBe(tege);
  await expect(cell).toHaveValue('Tege (B71b)');
 
  const count=sql(db,'select count(*) n from variety')[0].n;
@@ -266,11 +277,12 @@ test('bulk edit searches varieties on the server and picks a duplicate',async({p
  await expect(page.locator('.bulk-relation-empty')).toHaveText('No matches');
  await page.getByLabel('Term row 2',{exact:true}).click();
  await expect(page.locator('.bulk-row[data-row="1"]')).toHaveClass(/bulk-error/);
- expect(row(id).variety_id).toBe(16);
+ expect(row(id).variety_id).toBe(tege);
  expect(sql(db,'select count(*) n from variety')[0].n).toBe(count);
 });
 
 test('bulk edit fills a variety block by dragging the handle',async({page})=>{
+ const otetela=varietyId('Otetela','C71',1);
  await page.goto('crouton/bulk-edit');
  const ids=sql(db,'select id from reflex order by id limit 3').map((r:any)=>r.id);
  const cell=page.getByLabel('Variety row 1',{exact:true});
@@ -286,15 +298,16 @@ test('bulk edit fills a variety block by dragging the handle',async({page})=>{
  await page.mouse.up();
  await expect(page.getByLabel('Variety row 2',{exact:true})).toHaveValue('Otetela (C71)');
  await expect(page.getByLabel('Variety row 3',{exact:true})).toHaveValue('Otetela (C71)');
- await expect.poll(()=>[row(ids[1]).variety_id,row(ids[2]).variety_id]).toEqual([823,823]);
+ await expect.poll(()=>[row(ids[1]).variety_id,row(ids[2]).variety_id]).toEqual([otetela,otetela]);
 });
 
 test('bulk edit keeps the picked variety when filling a block down',async({page})=>{
+ const tege=varietyId('Tege','B71b',2);
  await page.goto('crouton/bulk-edit');
  const ids=sql(db,'select id from reflex order by id limit 3').map((r:any)=>r.id);
  const cell=page.getByLabel('Variety row 1',{exact:true});
  await cell.fill('Tege');
- await page.locator('.bulk-relation-option').filter({hasText:'[#16]'}).click();
+ await page.locator('.bulk-relation-option').filter({hasText:`[#${tege}]`}).click();
  await expect(cell).toHaveValue('Tege (B71b)');
 
  const handle=page.locator('.bulk-fill-handle');
@@ -307,7 +320,7 @@ test('bulk edit keeps the picked variety when filling a block down',async({page}
 
  await expect(page.getByLabel('Variety row 2',{exact:true})).toHaveValue('Tege (B71b)');
  await expect(page.getByLabel('Variety row 3',{exact:true})).toHaveValue('Tege (B71b)');
- await expect.poll(()=>[row(ids[1]).variety_id,row(ids[2]).variety_id]).toEqual([16,16]);
+ await expect.poll(()=>[row(ids[1]).variety_id,row(ids[2]).variety_id]).toEqual([tege,tege]);
 });
 
 test('bulk edit reorders columns and remembers the order',async({page})=>{

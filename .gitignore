@@ -4,9 +4,9 @@
 .python-version
 __pycache__
 *.db
-data/bantulex.csv
-data/import*
-data/to_fix.html
+# Local datasets, reference dumps and generated reports
+/data/*
+!/data/.gitkeep
 import/erd.mermaid
 *.db-shm
 *.db-wal

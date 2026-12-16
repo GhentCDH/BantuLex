@@ -64,7 +64,7 @@ test('edit a reconstruction opened by BLR index: fields, header and unlinking a 
 
  await page.getByLabel('English',{exact:true}).fill('edited gloss');
  await expect(page.getByText('‘edited gloss’')).toBeVisible();
- await page.getByLabel(`Remove reflex ${dropped}`).click();
+ await page.getByLabel(`Remove reflex ${dropped}`,{exact:true}).click();
  await expect(page.getByText('unlinked on save')).toBeVisible();
  await page.getByRole('button',{name:'Save changes'}).click();
  await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
@@ -74,7 +74,7 @@ test('edit a reconstruction opened by BLR index: fields, header and unlinking a 
 
  await page.reload();
  await expect(page.getByLabel('English',{exact:true})).toHaveValue('edited gloss');
- await expect(page.getByLabel(`Remove reflex ${dropped}`)).toHaveCount(0);
+ await expect(page.getByLabel(`Remove reflex ${dropped}`,{exact:true})).toHaveCount(0);
 });
 
 test('the Crouton reconstruction view links to the reconstruction form',async({page})=>{

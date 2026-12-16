@@ -1,11 +1,14 @@
 import json
 import logging
+import os
 import time
+from collections import Counter, defaultdict
+from pathlib import Path
 from typing import Any
 
 from openpyxl import load_workbook
 from rich.logging import RichHandler
-from sqlmodel import Session, select
+from sqlmodel import Session, select, update
 
 from utilities.config import DATA_ROOT, DB_STRING, EXCEL
 from utilities.db import create_all, engine, get_or_create
@@ -67,7 +70,9 @@ from .parsing import (
     parse_blr_index,
     parse_uncertainty,
 )
+from .geocode import enrich
 from .report import ImportReport
+from .review import apply_changes, load_changes
 
 handler = RichHandler(
     rich_tracebacks=True,
@@ -81,10 +86,35 @@ logging.basicConfig(level=logging.INFO, format="%(message)s", handlers=[handler]
 logger = logging.getLogger(__name__)
 
 
+def preload_projects(session: Session) -> dict[tuple, Project]:
+    """Keep the oldest ID for each name before building the fieldwork cache."""
+    projects = {}
+    for project in session.exec(select(Project).order_by(Project.id)).all():
+        name = " ".join((project.name or "").split())
+        if not name:
+            continue
+        existing = projects.setdefault(normalize_key((name,)), project)
+        if existing is project:
+            project.name = name
+        else:
+            session.exec(
+                update(Fieldwork)
+                .where(Fieldwork.project_id == project.id)
+                .values(project_id=existing.id)
+            )
+            session.delete(project)
+    session.flush()
+    return projects
+
+
 def main() -> None:
     start_time = time.monotonic()
     logger.info(f"Using database at {DB_STRING}")
 
+    review = os.getenv("IMPORT_REVIEW")
+    changes = load_changes(Path(review), EXCEL) if review else {}
+    if review and engine.url.database and Path(engine.url.database).exists():
+        raise FileExistsError("Reviewed imports require a fresh output database")
     create_all(engine)
 
     if not EXCEL.exists():
@@ -147,7 +177,7 @@ def main() -> None:
     places_cache: dict[tuple, Place] = {}
     locations_cache: dict[tuple, Location] = {}
     sources_cache: dict[tuple, Source] = {}
-    projects_cache: dict[tuple, Project] = {}
+    project_spellings: dict[tuple, Counter[str]] = defaultdict(Counter)
     years_cache: dict[tuple, CollectionYear] = {}
     data_collectors_cache: dict[tuple, DataCollector] = {}
     consultants_cache: dict[tuple, Consultant] = {}
@@ -157,13 +187,13 @@ def main() -> None:
     varieties_norm: dict[tuple, tuple] = {}
     countries_norm: dict[tuple, tuple] = {}
     regions_norm: dict[tuple, tuple] = {}
+    places_norm: dict[tuple, tuple] = {}
     data_collectors_norm: dict[tuple, tuple] = {}
     consultants_norm: dict[tuple, tuple] = {}
     sources_norm: dict[tuple, tuple] = {}
-    projects_norm: dict[tuple, tuple] = {}
 
     # (location_id, description) -> (lat, lon, excel_row)
-    coord_seen: dict[tuple[int, str], tuple[float, float, int]] = {}
+    coord_seen: dict[tuple[int, str], tuple[Coordinate, int]] = {}
     # beginning_id -> first excel_row
     seen_beginning_ids: dict[int, int] = {}
     # (term, variety_id) -> first excel_row
@@ -199,6 +229,7 @@ def main() -> None:
                 v.bastin_index,
                 v.guthrie_index,
                 v.guthrie_plus,
+                v.branch_detailed,
             ),
             varieties_cache,
             varieties_norm,
@@ -207,13 +238,18 @@ def main() -> None:
                  guard=lambda c: c.name)
         _preload(Region, lambda r: (r.name, r.country_id), regions_cache, regions_norm,
                  guard=lambda r: r.name)
-        _preload(Place, lambda p: (p.name, p.region_id), places_cache,
-                 guard=lambda p: p.name)
+        # A place without a region can only be scoped to a country via Location.
+        for place, country_id in session.exec(
+            select(Place, Location.country_id).outerjoin(Location, Location.place_id == Place.id)
+        ):
+            if place.name:
+                key = (place.name, place.region_id, country_id)
+                places_cache[key] = place
+                places_norm.setdefault(normalize_key(key), key)
         _preload(Location, lambda loc: (loc.place_id, loc.region_id, loc.country_id),
                  locations_cache)
         _preload(Source, lambda s: (s.author_year, s.title), sources_cache, sources_norm)
-        _preload(Project, lambda p: (p.name,), projects_cache, projects_norm,
-                 guard=lambda p: p.name)
+        projects = preload_projects(session)
         _preload(CollectionYear, lambda cy: (cy.value, cy.status), years_cache)
         _preload(DataCollector, lambda dc: (dc.name,), data_collectors_cache,
                  data_collectors_norm, guard=lambda dc: dc.name)
@@ -261,6 +297,8 @@ def main() -> None:
                         v is not None and str(v).strip() for v in row.values()
                     ):
                         continue
+                    edits = changes.pop(excel_row, [])
+                    note = apply_changes(row, edits) if edits else None
                     ctx = RowContext(
                         file_name, sheet_name, excel_row, col_index, import_report, row
                     )
@@ -362,7 +400,14 @@ def main() -> None:
                         )
 
                         place_val = ctx.val("Place")
-                        p_key = (place_val, region.id if region else None)
+                        p_key = (
+                            place_val,
+                            region.id if region else None,
+                            country.id if country else None,
+                        )
+                        # Similar spellings may refer to different sites. Only flag them.
+                        if place_val:
+                            check_case_variant(places_norm, p_key, "Place", ctx, column="Place")
                         place = (
                             get_or_create(
                                 places_cache,
@@ -423,18 +468,19 @@ def main() -> None:
                                 return
                             tk = (_loc.id, desc)
                             if tk not in coord_seen:
-                                session.add(
-                                    Coordinate(
-                                        location_id=_loc.id,
-                                        latitude=lat,
-                                        longitude=lon,
-                                        description=desc,
-                                        coordinate_source=_src,
-                                    )
+                                coord = Coordinate(
+                                    location_id=_loc.id,
+                                    latitude=lat,
+                                    longitude=lon,
+                                    description=desc,
+                                    coordinate_source=_src,
+                                    enrichment_note=note if desc == "default" else None,
                                 )
-                                coord_seen[tk] = (lat, lon, _ctx.row)
+                                session.add(coord)
+                                coord_seen[tk] = (coord, _ctx.row)
                             else:
-                                ex_lat, ex_lon, ex_row = coord_seen[tk]
+                                coord, ex_row = coord_seen[tk]
+                                ex_lat, ex_lon = coord.latitude, coord.longitude
                                 if lat != ex_lat or lon != ex_lon:
                                     import_report.add(
                                         CoordinateConflictEntry(
@@ -455,6 +501,9 @@ def main() -> None:
                                         )
                                     )
 
+                                elif desc == "default" and note and note not in (coord.enrichment_note or ""):
+                                    coord.enrichment_note = append_note(coord.enrichment_note, note)
+
                         if lat_def is not None and lon_def is not None:
                             _add_coord(lat_def, lon_def, "default")
                         if lat_src is not None and lon_src is not None:
@@ -463,25 +512,14 @@ def main() -> None:
                         # 4. Fieldwork
 
                         # 4a. Project
-                        project_val = ctx.val("Project")
-                        if project_val:
-                            check_case_variant(
-                                projects_norm,
-                                (project_val,),
-                                "Project",
-                                ctx,
-                                column="Project",
+                        project = None
+                        if project_val := ctx.val("Project"):
+                            name = " ".join(project_val.split())
+                            key = normalize_key((name,))
+                            project_spellings[key][name] += 1
+                            project = get_or_create(
+                                projects, key, lambda n=name: Project(name=n), session
                             )
-                        project = (
-                            get_or_create(
-                                projects_cache,
-                                (project_val,),
-                                lambda n=project_val: Project(name=n),
-                                session,
-                            )
-                            if project_val
-                            else None
-                        )
 
                         # 4b. Collection year
                         f_year_raw = ctx.val("Year of collection")
@@ -813,6 +851,8 @@ def main() -> None:
                             batch_unresolved.append((reflex, int(blr_index), ctx.loc("BLR Index")))
 
                     except Exception as e:
+                        if review:
+                            raise
                         logger.error(f"Error on row {excel_row}: {e}")
                         import_report.add(
                             CriticalErrorEntry(
@@ -849,6 +889,9 @@ def main() -> None:
                                 )
                             )
 
+                # Counts span batches. Counter breaks ties by first appearance.
+                for key, spellings in project_spellings.items():
+                    projects[key].name = spellings.most_common(1)[0][0]
                 session.commit()
                 row_reflex.update(
                     zip(batch_rows, (r.id for r in batch_reflexes), strict=True)
@@ -861,7 +904,18 @@ def main() -> None:
             except Exception as e:
                 logger.error(f"Batch error: {e}")
                 session.rollback()
+                if review:
+                    raise
                 continue
+
+    if changes:
+        raise ValueError(f"Unmatched review rows: {sorted(changes)}")
+    if review:
+        review_path = Path(review)
+        with engine.begin() as conn:
+            added = enrich(conn.connection.driver_connection, review_path.with_name("reviewed.csv"))
+        logger.info("Added %d reviewed GeoNames estimates", added)
+        (DATA_ROOT / "applied_changes.json").write_bytes(review_path.read_bytes())
 
     rows_path = DATA_ROOT / "import_rows.json"
     rows_path.write_text(json.dumps(row_reflex))
