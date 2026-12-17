@@ -221,8 +221,28 @@ test('bulk edit saves a variety by exact label and rejects unknown labels',async
  await page.getByLabel('Term row 2',{exact:true}).click();
  await expect(page.locator('.bulk-row[data-row="1"]')).toHaveClass(/bulk-error/);
  await expect(page.getByRole('status')).toContainText('not saved (row 1)');
+ const feedback=page.getByRole('alert').filter({hasText:'Row 1 · Variety'});
+ await expect(feedback).toContainText('No variety with label');
+ await expect(feedback).toContainText('Guthrie code');
+ await expect(cell).toHaveValue('No such variety 999');
  expect(row(id).variety_id).toBe(v.id);
  expect(sql(db,'select count(*) n from variety')[0].n).toBe(count);
+});
+
+test('Variety feedback follows Save all, keyboard save and reverting the edit',async({page})=>{
+ await page.goto('crouton/bulk-edit');
+ const cell=page.getByLabel('Variety row 1',{exact:true});
+ const original=await cell.inputValue();
+ const feedback=page.getByRole('alert').filter({hasText:'Row 1 · Variety'});
+ await cell.fill('Missing variety A');
+ await page.getByRole('button',{name:'Save all'}).click();
+ await expect(feedback).toContainText('Missing variety A');
+ await cell.fill('Missing variety B');
+ await cell.press('Control+s');
+ await expect(feedback).toContainText('Missing variety B');
+ await cell.fill(original);
+ await cell.press('Control+s');
+ await expect(feedback).toHaveCount(0);
 });
 
 // IDs are reassigned on a fresh workbook import. Check the fixture still
@@ -245,11 +265,15 @@ test('bulk edit disambiguates duplicate variety labels and ignores extra spaces'
  await page.getByLabel('Term row 2',{exact:true}).click();
  await expect(page.locator('.bulk-row[data-row="1"]')).toHaveClass(/bulk-error/);
  await expect(page.locator('.bulk-cell-error').first()).toHaveAttribute('title',/matches 2 varieties/);
+ const feedback=page.getByRole('alert').filter({hasText:'Row 1 · Variety'});
+ await expect(feedback).toContainText('matches 2 varieties');
+ await expect(feedback).toContainText('#'+tetela);
 
  // The autocomplete offers an id suffix; picking it links the exact variety.
  await cell.fill(`Tetela (C71) [#${tetela}]`);
  await page.getByLabel('Term row 2',{exact:true}).click();
  await expect.poll(()=>row(id).variety_id).toBe(tetela);
+ await expect(feedback).toHaveCount(0);
  await expect(cell).toHaveValue('Tetela (C71)');
 
  // Again, but typing a single label with extra spaces is normalised.

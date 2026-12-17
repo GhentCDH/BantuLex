@@ -141,6 +141,20 @@ const errorCount = computed(() => [...status.value.values()].filter(s => s === '
 /** One-based grid row numbers that could not be saved. */
 const failedRows = computed(() => [...status.value].filter(([, s]) => s === 'error').map(([i]) => i + 1));
 
+const varietyErrors = computed(() => Array.from(errors.value, ([row, issues]) => ({
+  row: row + 1, message: issues.variety_label,
+})).filter(issue => issue.message));
+
+// Reverting an edit to the stored value needs no PATCH and would otherwise leave a stale error.
+watch(dirtyRows, dirty => {
+  for (const [i, state] of status.value) {
+    if (state === 'error' && !dirty.includes(i)) {
+      setRowError(i, null);
+      status.value.delete(i);
+    }
+  }
+});
+
 function labelsFromUi(el: any, out: Record<string, string> = {}) {
   if (el?.scope) out[el.scope.split('/').pop()] = el.options?.label;
   (el?.elements ?? []).forEach((e: any) => labelsFromUi(e, out));
@@ -449,6 +463,12 @@ function fitGrid() {
           </span>
         </span>
         <button class="btn btn-sm btn-primary" type="button" :disabled="!dirtyRows.length" @click="saveAll">Save all</button>
+      </div>
+      <div v-if="varietyErrors.length" role="alert" class="max-h-28 overflow-auto text-sm break-words">
+        <p v-for="issue in varietyErrors" :key="issue.row" class="text-red-700">
+          <strong>Row {{ issue.row }} · Variety</strong> — {{ issue.message }}
+        </p>
+        <p>Choose an existing variety to link it to this reflex. To change a Guthrie code, edit the record in Varieties.</p>
       </div>
     </div>
     <div ref="gridArea" class="min-h-0" :style="{ height: gridH + 'px' }">
