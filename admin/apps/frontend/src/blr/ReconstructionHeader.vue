@@ -18,7 +18,7 @@ const form = computed(() => (props.wordTone || props.word).trim());
 <template>
   <header class="detail-head">
     <p class="eyebrow">
-      BLR {{ blrIndex ?? '…' }}<span v-if="isNew"> — new, the index is assigned on save</span>
+      BLR {{ blrIndex ?? '…' }}<span v-if="isNew"> — new. Select at least one reflex and click Create reconstruction to assign the BLR index.</span>
     </p>
     <h2 class="reconstruction" :class="{ placeholder: !form }">*{{ form || '…' }}</h2>
     <p v-if="english || french" class="glosses">
