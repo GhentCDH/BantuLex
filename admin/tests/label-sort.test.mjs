@@ -21,6 +21,19 @@ test('label columns sort on their declared path; other computed columns offer no
     await expectOrder(`/location?sort=${rel}.name`,`select l.id from location l left join ${rel} x on x.id=l.${rel}_id order by x.name DIR, l.id`,dir);
    await expectOrder('/coordinate?sort=location.place.name','select c.id from coordinate c left join location l on l.id=c.location_id left join place p on p.id=l.place_id order by p.name DIR, c.id',dir);
   }
+  // The reflex editor displays a computed string but orders by the numeric index.
+  const {variety_id}=sql(db,'select variety_id from reflex where variety_id is not null group by variety_id order by count(*) desc limit 1')[0];
+  for(const dir of ['asc','desc']) for(const filtered of [false,true]) {
+   const filter=filtered ? '&filter=variety_id:'+variety_id+':equals' : '';
+   const where=filtered ? 'where r.variety_id='+variety_id : '';
+   const expected=sql(db,`select r.id from reflex r left join reconstruction b on b.id=r.blr_entry_id
+    ${where} order by b.blr_index ${dir}, r.id limit 40`);
+   for(const page of [1,2]) {
+    const result=await request(s.base,`/reflex?sort=reconstruction.blr_index&sortDir=${dir}&pageSize=20&page=${page}${filter}`);
+    assert.equal(result.status,200);
+    assert.deepEqual(ids(result.body.data),ids(expected.slice((page-1)*20,page*20)));
+   }
+  }
   // The page continues the sorted order.
   const page2=await request(s.base,'/place?sort=region.name&sortDir=asc&pageSize=20&page=2');
   assert.deepEqual(ids(page2.body.data),ids(sql(db,'select p.id from place p left join region r on r.id=p.region_id order by r.name, p.id limit 20 offset 20')));

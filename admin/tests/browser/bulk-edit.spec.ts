@@ -105,6 +105,13 @@ test('bulk edit removes row numbers but keeps id, columns and page size',async({
  await page.getByRole('button',{name:'Term',exact:true}).click();
  await expect.poll(()=>requests.some(u=>u.includes('sort=term')&&u.includes('sortDir=desc'))).toBe(true);
 
+ for(const dir of ['asc','desc']) {
+  const response=page.waitForResponse(r=>r.url().includes('/api/reflex?') &&
+   r.url().includes('sort=reconstruction.blr_index') && r.url().includes('sortDir='+dir));
+  await page.getByRole('button',{name:'BLR index',exact:true}).click();
+  expect((await response).ok()).toBe(true);
+ }
+
  await page.getByText('Columns',{exact:true}).click();
  await page.getByRole('checkbox',{name:'Notes',exact:true}).uncheck();
  await expect(page.getByRole('button',{name:'Notes',exact:true})).toHaveCount(0);

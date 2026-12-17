@@ -33,8 +33,8 @@ const defs = ref<{ key: string; label: string; width: number }[]>([]);
 const allKeys = computed(() => defs.value.map(d => d.key));
 const { orderedKeys, move } = useColumnOrder(allKeys);
 const { hidden, visibleKeys, toggle: toggleHidden, showAll } = useColumnVisibility(orderedKeys);
-/** Columns the API can sort on: physical reflex fields (calculated labels cannot). */
-const SORTABLE = ['id', ...TEXT];
+/** BLR index sorts by the numeric relation field, not its computed display text. */
+const SORTABLE = ['id', ...TEXT, 'blr_index'];
 /** The id cell links to the reflex form modal (Crouton opens it from the route). */
 const linkColumns = { id: (value: string) => recordRoute('reflex', value, 'update') };
 const rows = ref<BulkRow[]>([]);
@@ -150,7 +150,8 @@ function labelsFromUi(el: any, out: Record<string, string> = {}) {
 async function load() {
   loading.value = true; loadError.value = '';
   const params: Record<string, string | string[]> = {
-    page: String(page.value), pageSize: String(pageSize.value), sort: sort.value, sortDir: sortDir.value,
+    page: String(page.value), pageSize: String(pageSize.value),
+    sort: sort.value === 'blr_index' ? 'reconstruction.blr_index' : sort.value, sortDir: sortDir.value,
   };
   if (q.value.trim()) params.q = q.value.trim();
   const filter = ([['variety_id', variety.value], ['bulkimport_id', batch.value]] as const)
