@@ -12,6 +12,8 @@ test('create a reconstruction with structures and reflexes in one save',async({p
 
  await page.goto('crouton/reconstruction-form');
  await expect(page.getByRole('heading',{name:'Reconstruction editor'})).toBeVisible();
+ const hint=page.getByText('Select at least one reflex and click Create reconstruction');
+ await expect(hint).toBeVisible();
  await expect(page.getByText(`BLR ${max+1} — new`)).toBeVisible();
 
  await page.getByLabel('Word',{exact:true}).fill('test-reconstruction');
@@ -33,6 +35,7 @@ test('create a reconstruction with structures and reflexes in one save',async({p
  await expect(page).toHaveURL(new RegExp('/crouton/reconstruction-form\\?id=\\d+$'));
  await expect(page.getByRole('button',{name:'Save changes'})).toBeVisible();
 
+ await expect(hint).toHaveCount(0);
  const rec=sql(db,'select * from reconstruction where word=?',['test-reconstruction'])[0];
  expect(rec.blr_index).toBe(max+1);
  expect(rec.distribution).toBe('A');
