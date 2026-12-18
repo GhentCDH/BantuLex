@@ -192,3 +192,10 @@ restore archive:
 open-admin:
     open "{{ADMIN_URL}}"
 
+
+# Vertaal gewijzigde teksten van de publieke site.
+translate-site:
+    node scripts/translate-site.mjs
+
+test-site:
+    node --test tests/site/*.test.mjs

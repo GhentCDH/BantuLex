@@ -37,6 +37,10 @@ export function WordMap({ points, mode, legend = null, zones = null }) {
     current.current = { words, mode, lang };
     const layer = useRef(null);
     const popups = useRef(new Set());
+    // Popups mount in separate Preact trees with their own language context.
+    useEffect(() => {
+        for (const popup of popups.current) popup.remove();
+    }, [lang]);
 
     const ready = useBaseMap(container, {
         zones,

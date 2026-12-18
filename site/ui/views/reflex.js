@@ -1,5 +1,6 @@
 // @ts-check
 import { h } from "preact";
+import { useMemo } from "preact/hooks";
 import { useApp } from "../context.js";
 import { useT } from "../i18n.js";
 import { href } from "../route.js";
@@ -82,13 +83,13 @@ export function ReflexView({ id }) {
     const { store } = useApp();
     const { data, loading, error } = useQuery(() => loadReflex(store, id), String(id));
 
+    const points = useMemo(() => data ? toPoints([data.summary]).points : [], [data]);
     const back = h("a", { class: "back-link", href: href("/") }, `← ${t("back")}`);
     if (loading && !data) return h("article", { class: "detail" }, back, h("p", { class: "muted" }, h("span", { class: "spinner" }), t("loading")));
     if (error) return h("article", { class: "detail" }, back, h("p", { class: "notice notice-error" }, t("error")));
     if (!data) return h("article", { class: "detail" }, back, h("h1", null, t("notFound")), h("p", null, t("reflexNotFound")));
 
     const { summary, reflex, variety, location, fieldwork, sources, blr } = data;
-    const { points } = toPoints([summary]);
 
     return h("article", { class: "detail" },
         back,

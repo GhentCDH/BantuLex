@@ -74,3 +74,11 @@ An archive is a `.tar.gz` with one file, `/backup/data/bantulex.db`. `just resto
 Development by [Ghent Centre for Digital Humanities - Ghent University](https://www.ghentcdh.ugent.be/). Funded by the [GhentCDH research projects](https://www.ghentcdh.ugent.be/projects).
 
 <img src="https://www.ghentcdh.ugent.be/ghentcdh_logo_blue_text_transparent_bg_landscape.svg" alt="Landscape" width="500">
+
+### Public interface translations
+
+The language slider controls the interface only. Gloss searches still use English or French. The site remembers the selected language in `bantulex-lang` and otherwise follows browser preferences, falling back to English.
+
+Edit `site/ui/locales/en.js` first. Run `just translate-site` with Node.js 24.2+ and a signed-in Codex CLI. The command sends changed or missing English UI strings to the translator, checks keys and placeholders, then updates the other catalogs and `scripts/site-translation-source.json`. Review the diff, especially linguistic terms and plural forms, and commit the snapshot with the catalogs. Direct corrections to existing translations survive subsequent runs until their English source changes. Run `just test-site` to check the catalogs offline.
+
+To use another translator, set `SITE_TRANSLATOR` to an executable that reads `{"language":"fr","messages":{"search":"Search"}}` from standard input and writes a JSON object such as `{"search":"Rechercher"}` to standard output. Site builds and visitors use the checked-in catalogs without calling a translation service.

@@ -5,6 +5,8 @@ import { h, render } from "preact";
 import { DataSource } from "./core/engine/datasource.js";
 import { openDataset } from "./core/engine/index.js";
 import * as filters from "./engine/filters.js";
+import { initialLang } from "./ui/i18n.js";
+import { translator } from "./ui/messages.js";
 import { App } from "./ui/app.js";
 import { Status } from "./ui/components/status.js";
 
@@ -39,11 +41,14 @@ function freshPerspectives(tables) {
 }
 
 async function main() {
+    const lang = initialLang();
+    document.documentElement.lang = lang;
+    const t = translator(lang);
     const element = /** @type {HTMLElement} */ (document.getElementById("app"));
     // The static placeholder is not Preact's, so render() would keep it.
     element.replaceChildren();
-    const status = (message, error = null) => render(h(Status, { message, error }), element);
-    status("Loading…");
+    const status = (message, error = null) => render(h(Status, { message, error, failure: t("failed") }), element);
+    status(t("loading"));
     try {
         const response = await fetch(new URL("./config.json", import.meta.url));
         if (!response.ok) throw new Error(`config.json: HTTP ${response.status}`);
@@ -72,13 +77,13 @@ async function main() {
             onProgress: ({ phase, bytes }) =>
                 status(
                     phase === "loading" && bytes
-                        ? `Downloading database (${(bytes / MB).toFixed(0)} MB)…`
+                        ? t("download", (bytes / MB).toFixed(0))
                         : phase === "indexing"
-                          ? "Preparing…"
-                          : "Opening database…",
+                          ? t("preparing")
+                          : t("opening"),
                 ),
         });
-        render(h(App, { store: session.store, config }), element);
+        render(h(App, { store: session.store, config, initialLanguage: lang }), element);
         window.addEventListener("pagehide", (event) => {
             if (!event.persisted) session.close();
         });

@@ -227,8 +227,12 @@ function MapResults({ filters, colorBy, wordsOf, showZones }) {
     const column = { zone: "zone", branch: "branch" }[colorBy] ?? "blr_label";
     // Categories with a fixed colour (branches) keep it in every search.
     const fixed = config.categoryColors?.[column];
-    const { points, legend } = useMemo(() => {
-        const result = toPoints(data ?? [], column, { neutral: ["—", BLR_PENDING], theme, fixed });
+    // Keep pin identity and camera position when only legend text changes.
+    const { points, legend: entries } = useMemo(
+        () => toPoints(data ?? [], column, { neutral: ["—", BLR_PENDING], theme, fixed }),
+        [data, column, theme, fixed],
+    );
+    const legend = useMemo(() => {
         // Say what the grey entries hold: the values beyond the palette
         // (Pihka's categorize groups them as value null), no value ("—") and
         // unpublished BLRs.
@@ -241,8 +245,8 @@ function MapResults({ filters, colorBy, wordsOf, showZones }) {
                   : column === "blr_label" && item.value === BLR_PENDING
                     ? { ...item, label: t("blrPending"), title: t("blrPendingText") }
                     : item;
-        return { points: result.points, legend: result.legend?.map(label) ?? null };
-    }, [data, column, theme, fixed, t.lang]);
+        return entries?.map(label) ?? null;
+    }, [entries, column, theme, t]);
     // Coloured by zone, each zone gets the colour of its pins.
     const zones = useMemo(() => {
         if (!showZones) return null;

@@ -84,6 +84,10 @@ export function PointMap({ points, popup, legend = null, class: className = "", 
     const theme = useMapTheme();
     const container = useRef(null);
     const popups = useRef(new Set());
+    // Popups mount in separate Preact trees with their own language context.
+    useEffect(() => {
+        for (const popup of popups.current) popup.remove();
+    }, [lang]);
     const pins = useMemo(() => spreadPoints(points), [points]);
     const current = useRef({ pins, popup, lang });
     current.current = { pins, popup, lang };

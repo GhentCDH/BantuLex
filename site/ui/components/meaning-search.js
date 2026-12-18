@@ -41,7 +41,7 @@ export function MeaningSearch({ value, onChange }) {
     };
     const select = (key, options) =>
         h("select", {
-            "aria-label": `${t("meaning")}: ${key}`,
+            "aria-label": t("meaning." + key),
             value: value[key],
             onChange: (event) => onChange({ ...value, [key]: event.currentTarget.value }),
         }, options.map(([option, label, disabled]) => h("option", { value: option, disabled }, label)));
